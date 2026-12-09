@@ -31,7 +31,7 @@ tags: [qa]
 | S2 | `com.apple.symbolichotkeys` を読み、有効なショートカットのキーと修飾キーを取り出せる | macOS | 読めるが、利用者が変更した項目しかない。標準ショートカットとの重複検知は対応しないことにした |
 | S3 | 高分解能タイマーで、10ms間隔・10秒間の送信回数が±2%以内 | Windows | 先送り（[#2](https://github.com/KaiShoya/LoopAct/issues/2)） |
 | S4 | 2台のディスプレイで、`MOUSEEVENTF_VIRTUALDESK` の絶対座標がオーバーレイの位置と一致する | Windows | 先送り（[#3](https://github.com/KaiShoya/LoopAct/issues/3)） |
-| S5 | 透過オーバーレイ（`macOSPrivateApi`）でクリックを受け取り、下のアプリへ届かない | macOS | 未実施 |
+| S5 | 透過オーバーレイ（`macOSPrivateApi`）でクリックを受け取り、下のアプリへ届かない | macOS | 確認済み（2026-12-09）。クリックは下のアプリへ届かず、外部ディスプレイも覆えた。メニューバーとDockは覆わないが、座標指定の対象外として許容する。メインディスプレイ（倍率2）でオーバーレイの座標とOSのカーソル位置が一致した |
 
 ### 先送りした検証（2026-12-09）
 

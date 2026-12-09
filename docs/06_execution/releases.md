@@ -49,7 +49,10 @@ gh secret set LOOPACT_MACOS_CERTIFICATE_PASSWORD --repo KaiShoya/LoopAct < ~/.co
    1. タグ・npm・Tauri・Cargoのバージョンと更新設定を確認し、Draft Releaseを作る（公開済みなら止める）。
    2. macOS（`macos-26`）とWindows（`windows-latest`）で、テスト・Clippy・配布用ビルド・署名を行い、Draftへ登録する。
    3. 両方の配布ファイルと署名から `latest.json` を作ってDraftへ登録する。
-4. 実機で初回インストール・旧版からの更新・権限の維持を確認し、[検証記録](verification.md)へ残してからDraftを公開する。
+4. 実機でインストールと基本操作を確認し、[検証記録](verification.md)へ結果を残す。
+5. 更新元となる公開版がある場合は、旧版からの更新と権限の維持も確認する。
+初回リリースは更新元がないため、次の配布版でv0.1.0からの更新を確認する。
+6. 実機確認が済んだDraftを公開する。
 
 公開済みのタグは作り直さない。
 修正は新しいバージョンで出す。

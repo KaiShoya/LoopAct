@@ -1,0 +1,12 @@
+{
+  "name": "loopact-design-tooling",
+  "private": true,
+  "version": "0.1.0",
+  "description": "OpenPencil CLIの固定実行環境",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "dependencies": {
+    "@open-pencil/cli": "0.18.0"
+  }
+}

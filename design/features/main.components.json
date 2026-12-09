@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "file": "design/features/main.fig",
+  "libraryNodeId": "248331080:707",
+  "catalogVersion": 1,
+  "components": [
+    {
+      "key": "FND-01",
+      "name": "Button",
+      "source": {
+        "file": "design/foundations/components.fig",
+        "nodeId": "492977670:399"
+      },
+      "nodeId": "248331080:1485"
+    },
+    {
+      "key": "FND-02",
+      "name": "Segment",
+      "source": {
+        "file": "design/foundations/components.fig",
+        "nodeId": "492977670:400"
+      },
+      "nodeId": "248331080:1486"
+    },
+    {
+      "key": "FND-03",
+      "name": "Field",
+      "source": {
+        "file": "design/foundations/components.fig",
+        "nodeId": "492977670:401"
+      },
+      "nodeId": "248331080:1487"
+    },
+    {
+      "key": "FND-04",
+      "name": "FieldMessage",
+      "source": {
+        "file": "design/foundations/components.fig",
+        "nodeId": "492977670:402"
+      },
+      "nodeId": "248331080:1488"
+    },
+    {
+      "key": "FND-05",
+      "name": "KeyCapture",
+      "source": {
+        "file": "design/foundations/components.fig",
+        "nodeId": "492977670:403"
+      },
+      "nodeId": "248331080:1489"
+    },
+    {
+      "key": "FND-06",
+      "name": "Banner",
+      "source": {
+        "file": "design/foundations/components.fig",
+        "nodeId": "492977670:404"
+      },
+      "nodeId": "248331080:1490"
+    },
+    {
+      "key": "FND-07",
+      "name": "StatusBadge",
+      "source": {
+        "file": "design/foundations/components.fig",
+        "nodeId": "492977670:405"
+      },
+      "nodeId": "248331080:1491"
+    },
+    {
+      "key": "FND-08",
+      "name": "PresetRow",
+      "source": {
+        "file": "design/foundations/components.fig",
+        "nodeId": "492977670:406"
+      },
+      "nodeId": "248331080:1492"
+    },
+    {
+      "key": "FND-09",
+      "name": "MenuItem",
+      "source": {
+        "file": "design/foundations/components.fig",
+        "nodeId": "492977670:407"
+      },
+      "nodeId": "248331080:1493"
+    },
+    {
+      "key": "FND-10",
+      "name": "TrayIcon",
+      "source": {
+        "file": "design/foundations/components.fig",
+        "nodeId": "492977670:408"
+      },
+      "nodeId": "248331080:1494"
+    },
+    {
+      "key": "FND-11",
+      "name": "ProgressBar",
+      "source": {
+        "file": "design/foundations/components.fig",
+        "nodeId": "492977670:409"
+      },
+      "nodeId": "248331080:1495"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+# 画面一覧
+
+画面設計書と、デザイン原本・アートボードの対応を示す。
+ノードIDは各画面設計書と [design/manifest.json](../../../design/manifest.json) を正とする。
+
+| 画面ID | 画面コード | 画面 | 表示形式 | 原本 | 状態のアートボード | 確認状況 |
+| --- | --- | --- | --- | --- | --- | --- |
+| main | MAIN | [メイン画面](main.md) | ウィンドウ | `design/features/main.fig` | MAIN-01〜04 | デザイン作成済み・未実装 |
+| picker | PICK | [座標指定オーバーレイ](point-picker.md) | オーバーレイ | `design/features/picker.fig` | PICK-01 | デザイン作成済み・未実装 |
+| tray | TRAY | [メニューバー／通知領域](tray.md) | メニュー | `design/features/tray.fig` | TRAY-01 | デザイン作成済み・未実装 |
+
+共通部品は [design/foundations/catalog.json](../../../design/foundations/catalog.json) を正とする。

@@ -1,0 +1,285 @@
+{
+  "schemaVersion": 1,
+  "version": 1,
+  "file": "design/foundations/components.fig",
+  "namespace": "loopact",
+  "preview": "design/previews/foundations/components.png",
+  "components": [
+    {
+      "key": "FND-01",
+      "name": "Button",
+      "usage": "操作ボタン。開始・停止、保存、ダイアログの操作",
+      "nodeId": "492977670:399",
+      "variants": [
+        {
+          "name": "Kind=Primary, State=Default, Size=Large",
+          "nodeId": "492977670:398"
+        },
+        {
+          "name": "Kind=Primary, State=Disabled, Size=Large",
+          "nodeId": "492977670:397"
+        },
+        {
+          "name": "Kind=Secondary, State=Default, Size=Large",
+          "nodeId": "492977670:396"
+        },
+        {
+          "name": "Kind=Secondary, State=Disabled, Size=Large",
+          "nodeId": "492977670:395"
+        },
+        {
+          "name": "Kind=Danger, State=Default, Size=Large",
+          "nodeId": "492977670:394"
+        },
+        {
+          "name": "Kind=Danger, State=Disabled, Size=Large",
+          "nodeId": "492977670:393"
+        },
+        {
+          "name": "Kind=Primary, State=Default, Size=Small",
+          "nodeId": "492977670:392"
+        },
+        {
+          "name": "Kind=Primary, State=Disabled, Size=Small",
+          "nodeId": "492977670:391"
+        },
+        {
+          "name": "Kind=Secondary, State=Default, Size=Small",
+          "nodeId": "492977670:390"
+        },
+        {
+          "name": "Kind=Secondary, State=Disabled, Size=Small",
+          "nodeId": "492977670:389"
+        },
+        {
+          "name": "Kind=Danger, State=Default, Size=Small",
+          "nodeId": "492977670:388"
+        },
+        {
+          "name": "Kind=Danger, State=Disabled, Size=Small",
+          "nodeId": "492977670:387"
+        }
+      ]
+    },
+    {
+      "key": "FND-02",
+      "name": "Segment",
+      "usage": "2〜3択の切り替え（セグメント）の1項目",
+      "nodeId": "492977670:400",
+      "variants": [
+        {
+          "name": "Selected=On, State=Default",
+          "nodeId": "492977670:386"
+        },
+        {
+          "name": "Selected=On, State=Disabled",
+          "nodeId": "492977670:385"
+        },
+        {
+          "name": "Selected=Off, State=Default",
+          "nodeId": "492977670:384"
+        },
+        {
+          "name": "Selected=Off, State=Disabled",
+          "nodeId": "492977670:383"
+        }
+      ]
+    },
+    {
+      "key": "FND-03",
+      "name": "Field",
+      "usage": "数値・文字の入力欄（単位つき）",
+      "nodeId": "492977670:401",
+      "variants": [
+        {
+          "name": "State=Default",
+          "nodeId": "492977670:382"
+        },
+        {
+          "name": "State=Focus",
+          "nodeId": "492977670:381"
+        },
+        {
+          "name": "State=Error",
+          "nodeId": "492977670:380"
+        },
+        {
+          "name": "State=Disabled",
+          "nodeId": "492977670:379"
+        }
+      ]
+    },
+    {
+      "key": "FND-04",
+      "name": "FieldMessage",
+      "usage": "項目の下に出す補足・警告・エラー（表示位置③）",
+      "nodeId": "492977670:402",
+      "variants": [
+        {
+          "name": "Tone=Note",
+          "nodeId": "492977670:378"
+        },
+        {
+          "name": "Tone=Warning",
+          "nodeId": "492977670:377"
+        },
+        {
+          "name": "Tone=Error",
+          "nodeId": "492977670:376"
+        }
+      ]
+    },
+    {
+      "key": "FND-05",
+      "name": "KeyCapture",
+      "usage": "キーやホットキーを押して登録する欄",
+      "nodeId": "492977670:403",
+      "variants": [
+        {
+          "name": "State=Empty",
+          "nodeId": "492977670:375"
+        },
+        {
+          "name": "State=Recording",
+          "nodeId": "492977670:374"
+        },
+        {
+          "name": "State=Set",
+          "nodeId": "492977670:373"
+        },
+        {
+          "name": "State=Error",
+          "nodeId": "492977670:372"
+        },
+        {
+          "name": "State=Disabled",
+          "nodeId": "492977670:371"
+        }
+      ]
+    },
+    {
+      "key": "FND-06",
+      "name": "Banner",
+      "usage": "画面上部の案内・警告・エラー（表示位置②）",
+      "nodeId": "492977670:404",
+      "variants": [
+        {
+          "name": "Tone=Info, Action=Off",
+          "nodeId": "492977670:370"
+        },
+        {
+          "name": "Tone=Info, Action=On",
+          "nodeId": "492977670:369"
+        },
+        {
+          "name": "Tone=Warning, Action=Off",
+          "nodeId": "492977670:368"
+        },
+        {
+          "name": "Tone=Warning, Action=On",
+          "nodeId": "492977670:367"
+        },
+        {
+          "name": "Tone=Error, Action=Off",
+          "nodeId": "492977670:366"
+        },
+        {
+          "name": "Tone=Error, Action=On",
+          "nodeId": "492977670:365"
+        }
+      ]
+    },
+    {
+      "key": "FND-07",
+      "name": "StatusBadge",
+      "usage": "ヘッダーの状態表示（表示位置①）",
+      "nodeId": "492977670:405",
+      "variants": [
+        {
+          "name": "State=Idle",
+          "nodeId": "492977670:364"
+        },
+        {
+          "name": "State=Running",
+          "nodeId": "492977670:363"
+        },
+        {
+          "name": "State=Picking",
+          "nodeId": "492977670:362"
+        }
+      ]
+    },
+    {
+      "key": "FND-08",
+      "name": "PresetRow",
+      "usage": "プリセット一覧の1行",
+      "nodeId": "492977670:406",
+      "variants": [
+        {
+          "name": "State=Default",
+          "nodeId": "492977670:361"
+        },
+        {
+          "name": "State=Disabled",
+          "nodeId": "492977670:360"
+        },
+        {
+          "name": "State=Editing",
+          "nodeId": "492977670:359"
+        }
+      ]
+    },
+    {
+      "key": "FND-09",
+      "name": "MenuItem",
+      "usage": "メニューバー・通知領域のメニュー項目",
+      "nodeId": "492977670:407",
+      "variants": [
+        {
+          "name": "Kind=Default",
+          "nodeId": "492977670:358"
+        },
+        {
+          "name": "Kind=Disabled",
+          "nodeId": "492977670:357"
+        },
+        {
+          "name": "Kind=Hover",
+          "nodeId": "492977670:356"
+        },
+        {
+          "name": "Kind=Separator",
+          "nodeId": "492977670:355"
+        }
+      ]
+    },
+    {
+      "key": "FND-10",
+      "name": "TrayIcon",
+      "usage": "メニューバー・通知領域のアイコン",
+      "nodeId": "492977670:408",
+      "variants": [
+        {
+          "name": "State=Idle",
+          "nodeId": "492977670:354"
+        },
+        {
+          "name": "State=Running",
+          "nodeId": "492977670:353"
+        }
+      ]
+    },
+    {
+      "key": "FND-11",
+      "name": "ProgressBar",
+      "usage": "更新のダウンロード進捗",
+      "nodeId": "492977670:409",
+      "variants": [
+        {
+          "name": "Value=40",
+          "nodeId": "492977670:352"
+        }
+      ]
+    }
+  ]
+}

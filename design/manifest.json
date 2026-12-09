@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "tool": "openpencil",
+  "cliVersion": "0.18.0",
+  "namespace": "loopact",
+  "foundations": {
+    "file": "design/foundations/components.fig",
+    "catalog": "design/foundations/catalog.json",
+    "preview": "design/previews/foundations/components.png"
+  },
+  "features": [
+    {
+      "name": "main",
+      "file": "design/features/main.fig",
+      "doc": "docs/03_spec/screens/main.md",
+      "components": "design/features/main.components.json",
+      "screens": [
+        {
+          "code": "MAIN-01",
+          "nodeId": "248331080:866",
+          "state": "基本形（停止中・クリック・座標を指定・プリセットあり）",
+          "parent": null,
+          "size": [
+            480,
+            1211
+          ],
+          "preview": "design/previews/main/MAIN-01.png"
+        },
+        {
+          "code": "MAIN-02",
+          "nodeId": "248331080:975",
+          "state": "エラー・通知の表示位置の定義",
+          "parent": "MAIN-01",
+          "size": [
+            1004,
+            1568
+          ],
+          "preview": "design/previews/main/MAIN-02.png"
+        },
+        {
+          "code": "MAIN-03",
+          "nodeId": "248331080:1125",
+          "state": "連打中（設定をロック）",
+          "parent": "MAIN-01",
+          "size": [
+            480,
+            1229
+          ],
+          "preview": "design/previews/main/MAIN-03.png"
+        },
+        {
+          "code": "MAIN-04",
+          "nodeId": "248331080:1236",
+          "state": "切り替わる部分（カードの種類・ダイアログ・進捗）",
+          "parent": "MAIN-01",
+          "size": [
+            1488,
+            912
+          ],
+          "preview": "design/previews/main/MAIN-04.png"
+        }
+      ]
+    },
+    {
+      "name": "picker",
+      "file": "design/features/picker.fig",
+      "doc": "docs/03_spec/screens/point-picker.md",
+      "components": null,
+      "screens": [
+        {
+          "code": "PICK-01",
+          "nodeId": "377048591:17",
+          "state": "座標指定モードのオーバーレイ",
+          "parent": "MAIN-01",
+          "size": [
+            1280,
+            800
+          ],
+          "preview": "design/previews/picker/PICK-01.png"
+        }
+      ]
+    },
+    {
+      "name": "tray",
+      "file": "design/features/tray.fig",
+      "doc": "docs/03_spec/screens/tray.md",
+      "components": "design/features/tray.components.json",
+      "screens": [
+        {
+          "code": "TRAY-01",
+          "nodeId": "1935464260:396",
+          "state": "メニュー（停止中・連打中・アップデートあり）",
+          "parent": null,
+          "size": [
+            1104,
+            253
+          ],
+          "preview": "design/previews/tray/TRAY-01.png"
+        }
+      ]
+    }
+  ]
+}

@@ -33,7 +33,7 @@
 - [コマンドとイベント](03_spec/commands.md)
 - [設定とプリセットの保存](03_spec/settings.md)
 - [アプリ内更新](03_spec/updater.md)
-- 画面: [メイン](03_spec/screens/main.md)、[座標指定オーバーレイ](03_spec/screens/point-picker.md)、[メニューバー／通知領域](03_spec/screens/tray.md)
+- 画面: [画面一覧](03_spec/screens/README.md)、[メイン](03_spec/screens/main.md)、[座標指定オーバーレイ](03_spec/screens/point-picker.md)、[メニューバー／通知領域](03_spec/screens/tray.md)
 - [検証計画](06_execution/verification.md)、[リリース手順](06_execution/releases.md)
 - [技術構成の決定](04_decisions/2026-12-09-tech-stack.md)
 - [入力送信とホットキーのライブラリ](04_decisions/2026-12-09-input-backends.md)

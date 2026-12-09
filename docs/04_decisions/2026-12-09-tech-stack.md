@@ -77,6 +77,8 @@ Electronは配布サイズとネイティブモジュール管理の負担に見
 
 - 入力送信: `enigo` crate
 - グローバルホットキー: `tauri-plugin-global-shortcut`
+- 設定ファイルのJSON: `serde`・`serde_json`（Tauriが内部で使うものと同じ。追加の依存を増やさない）
+- プリセットのIDは時刻と連番から作り、UUIDのcrateは使わない
 
 OS依存処理の構成は [OS差分をtraitと実装に切り出す](2026-12-09-platform-abstraction.md) に従う。
 

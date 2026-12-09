@@ -653,6 +653,18 @@ html.picker-page body {
   gap: 14px;
 }
 
+.app-settings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.app-settings-head .acts {
+  margin-inline-start: auto;
+}
+
 .app-settings .seggroup {
   flex-wrap: wrap;
 }

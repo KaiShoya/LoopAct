@@ -22,7 +22,8 @@ test("全体の設定とバージョンはアプリ設定にまとめる", async
   expect(
     within(settings).getByRole("radiogroup", { name: "表示言語" }),
   ).toBeTruthy();
-  expect(within(settings).getByText("LoopAct v0.1.0")).toBeTruthy();
+  const version = within(settings).getByRole("group", { name: "バージョン" });
+  expect(within(version).getByText("LoopAct v0.1.0")).toBeTruthy();
   expect(settings.textContent?.endsWith("LoopAct v0.1.0")).toBe(true);
   fireEvent.click(within(settings).getByRole("button", { name: "閉じる" }));
   expect(screen.queryByRole("dialog", { name: "アプリ設定" })).toBeNull();

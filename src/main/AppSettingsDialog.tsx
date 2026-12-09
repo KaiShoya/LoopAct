@@ -45,12 +45,17 @@ export function AppSettingsDialog({
       }}
     >
       <div className="app-settings-content">
-        <h2 className="dt" id={titleId}>
-          {t("アプリ設定")}
-        </h2>
+        <div className="app-settings-head">
+          <h2 className="dt" id={titleId}>
+            {t("アプリ設定")}
+          </h2>
+          <div className="acts">{actions}</div>
+        </div>
         {children}
-        <div className="acts">{actions}</div>
-        <p className="app-version">LoopAct v{version}</p>
+        <fieldset className="card">
+          <legend className="ttl">{t("バージョン")}</legend>
+          <p className="app-version">LoopAct v{version}</p>
+        </fieldset>
       </div>
     </dialog>
   );

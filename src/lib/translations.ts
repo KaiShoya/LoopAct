@@ -2,6 +2,7 @@
 export const english: Record<string, string> = {
   アプリメニュー: "App menu",
   アプリ設定: "App settings",
+  バージョン: "Version",
   ホットキーを登録できませんでした: "Could not register the hotkey",
   "アプリ設定で別のキーを指定してください。":
     "Choose a different hotkey in App settings.",

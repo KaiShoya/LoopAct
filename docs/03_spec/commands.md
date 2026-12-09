@@ -54,7 +54,7 @@ type AppError = { code: string; message: string }; // messageは画面にその�
 | `check_permission` | — | `{ granted: boolean }` |
 | `open_permission_settings` | — | なし |
 | `check_update` | — | `{ available: false } \| { available: true; version: string; notes: string }` |
-| `install_update` | `onProgress: Channel` | なし。適用後に再起動する |
+| `install_update` | `onProgress: Channel<{ downloaded: number; total: number \| null }>` | なし。適用後に再起動する。連打中・座標指定中は `UPDATE_FAILED` |
 
 ```ts
 type AppState = {
@@ -86,7 +86,8 @@ type RunState =
 | --- | --- | --- |
 | `run-state` | `RunState` | 状態が変わったとき。`running` 中の `sent` は最大で250msに1回 |
 | `pick-result` | `{ x: number; y: number } \| { cancelled: true }` | 座標指定の終了時。確定した座標は設定に保存済み |
-| `update-available` | `{ version: string }` | 起動時の確認で更新が見つかったとき |
+| `update-available` | `{ version: string; notes: string }` | 起動時の確認で更新が見つかったとき |
+| `update-check-requested` | なし | トレイメニューで「アップデートを確認」を選んだとき |
 | `hotkey-status` | `HotkeyStatus` | 起動時の登録結果 |
 | `config` | `ActionConfig` | 座標指定などで、画面の操作以外から設定が変わったとき |
 

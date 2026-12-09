@@ -4,8 +4,8 @@ status: draft
 priority: medium
 owner:
 created: 2026-12-09
-updated: 2026-12-09
-related: ../04_decisions/2026-12-09-public-updater.md
+updated: 2026-12-10
+related: ../04_decisions/2026-12-09-public-updater.md, ../03_spec/updater.md
 tags: [release]
 ---
 
@@ -13,26 +13,60 @@ tags: [release]
 
 ## 一度だけ行う設定
 
-- 公開リポジトリ `KaiShoya/LoopAct` を作成する。
-- 更新署名の鍵を作る（`npx tauri signer generate`）。
-秘密鍵はリポジトリ外に保管し、GitHub Secretsの `TAURI_SIGNING_PRIVATE_KEY` に登録する。
-公開鍵を `tauri.conf.json` に設定する。
-- Mac用の自己署名証明書を作る。
-PKCS#12とパスワードはリポジトリ外とGitHub Secretsに保管し、公開証明書だけをリポジトリに置く。
-手順はJDLバックアップ分析の継続署名に合わせる。
+### 更新署名の鍵
 
-鍵や証明書をなくすと既存の利用者へ更新を届けられないため、リポジトリ外にバックアップする。
+`npm run tauri signer generate -- -w ~/.tauri/loopact.key` で作る。
+秘密鍵はリポジトリ外に保管し、GitHub Secretsの `TAURI_SIGNING_PRIVATE_KEY` に登録する。
+パスワードを付けた場合は `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` も登録する。
+公開鍵は `tauri.conf.json` の `plugins.updater.pubkey` に設定済み。
+
+### Macの署名証明書
+
+アクセシビリティの許可はアプリの署名に結び付くため、Macは専用の自己署名証明書で継続して署名する。
+`node scripts/create-macos-certificate.mjs` で一度だけ作る。
+
+- PKCS#12とパスワードは `~/.config/loopact/macos-signing/`（フォルダ700、ファイル600）に保存される。
+- 公開証明書は `src-tauri/macos-signing.pem` に書き出されるので、コミットする。
+- 既に証明書があるときは作り直さない。
+
+GitHub Secretsへ次の2件を登録する。
+PKCS#12とパスワードをGit・ログ・チャットへ出さない。
+
+```sh
+base64 -i ~/.config/loopact/macos-signing/certificate.p12 | tr -d '\n' | gh secret set LOOPACT_MACOS_CERTIFICATE --repo KaiShoya/LoopAct
+gh secret set LOOPACT_MACOS_CERTIFICATE_PASSWORD --repo KaiShoya/LoopAct < ~/.config/loopact/macos-signing/certificate.password
+```
+
+鍵や証明書をなくすと既存の利用者へ更新を届けられない（Macは権限の再設定が必要になる）ため、リポジトリ外にバックアップする。
+証明書をリリースごとに作り直さない。
 
 ## リリースする
 
-1. npm・Tauri・Cargoのバージョンをそろえ、変更をmainへ入れる。
-2. `v0.1.0` 形式のタグをpushする。
-3. GitHub ActionsがmacOS（Apple Silicon）とWindowsでテスト・ビルド・署名し、Draft Releaseへ登録して `latest.json` を作る。
-4. 実機で初回インストール・更新・権限の維持を確認してからDraftを公開する。
+1. `npm version <x.y.z> --no-git-tag-version` のあと、`src-tauri/tauri.conf.json` と `src-tauri/Cargo.toml` のバージョンをそろえ、mainへ入れる。
+2. `v<x.y.z>` のタグをpushする。
+既存のタグで作り直すときは、Draft releaseワークフローを手動実行してタグを指定する。
+3. GitHub Actionsが次を行う。
+   1. タグ・npm・Tauri・Cargoのバージョンと更新設定を確認し、Draft Releaseを作る（公開済みなら止める）。
+   2. macOS（`macos-26`）とWindows（`windows-latest`）で、テスト・Clippy・配布用ビルド・署名を行い、Draftへ登録する。
+   3. 両方の配布ファイルと署名から `latest.json` を作ってDraftへ登録する。
+4. 実機で初回インストール・旧版からの更新・権限の維持を確認し、[検証記録](verification.md)へ残してからDraftを公開する。
 
 公開済みのタグは作り直さない。
 修正は新しいバージョンで出す。
+自動でダウングレードしない。
 
-## 未整備
+Macの自己署名は、Gatekeeperの初回起動の警告を解消しない。
+Windowsのインストーラーも未署名のため、SmartScreenの警告が出る。
 
-GitHub Actionsのワークフローと配布スクリプトは、実装の段階で作る。
+## ローカルで配布用ビルドを作る
+
+更新署名の秘密鍵（Macは証明書も）を環境変数で渡して `npm run desktop:release` を実行する。
+結果は `tmp/release/` に出る。
+開発用の `npm run desktop:build` はad-hoc署名で、権限を引き継ぐ配布には使わない。
+
+## CI
+
+mainへのpushとPRで、macOSとWindowsの2ジョブを実行する。
+型検査・画面のテスト・配布スクリプトのテスト・ビルド・Rustのテスト・desktopを含むClippyを行う。
+`docs/**` とMarkdownだけの変更では実行しない。
+Rust依存の取得だけを最大4回再試行し、テストやClippyの失敗は再試行しない。

@@ -1,62 +1,72 @@
 # LoopAct
 
-マウスクリックや特定のキー入力を、指定した間隔で繰り返し送信するデスクトップアプリ。
-対象OSはmacOS 26以上（Apple Silicon）とWindows 11。
-macOSではメニューバー、Windowsでは通知領域に常駐し、グローバルホットキーで開始・停止する。
-Intel MacとLinuxは現時点では対象外（`docs/05_discussions/platform-support.md`）。
+[日本語](README.ja.md)
 
-技術構成はTauri 2（Rust）とReact + TypeScript + Vite（`docs/04_decisions/2026-12-09-tech-stack.md`）。
+LoopAct repeats mouse clicks or key presses at an interval you choose. Press F6 to start or stop while using another app. You can change the shortcut in LoopAct.
 
-## 構成
+## Get LoopAct
 
-- `src/` — UI（React + TypeScript）
-- `src-tauri/` — デスクトップ本体（Rust）。
-入力送信・ホットキーなどOS依存の処理を置く
-- `scripts/` — 開発・ビルド補助
-- `assets/` — リポジトリで管理する静的アセット（任意）
-- `docs/` — 仕様の正本（`docs/README.md` を参照）
-- `design/` — デザインソース
-- `tmp/` — 非追跡の作業用成果物。
-`tmp/<作業名>/`
+LoopAct targets **macOS 26 or later on Apple Silicon** and **Windows 11 on x64**.
 
-## ドキュメントの入口
+The first release is in preparation. You can [build and run LoopAct from source](#run-from-source) now. Installers will appear on [GitHub Releases](https://github.com/KaiShoya/LoopAct/releases).
 
-仕様の索引は[文書の入口](docs/README.md)、文書を更新するときのルールは[ドキュメントガイド](docs/AGENTS.md)を参照する。
-新規文書は[テンプレート一覧](docs/00_templates/README.md)から作成する。
+- **macOS:** Open the `.dmg` and copy LoopAct to Applications. macOS may block the first launch because the app is not notarized. [Apple’s guide to opening apps](https://support.apple.com/102445)
+- **Windows:** Run the `-setup.exe` installer. It is currently in Japanese and may show a SmartScreen warning because it is unsigned. You can switch the app itself to English after launch.
 
-## 起動とビルド
+Hands-on checks on Windows and multiple displays, and update testing between releases, are still pending. [Verification record](docs/06_execution/verification.md)
 
-Node.js 22.12以上、Rust stable、各OSのTauri開発環境が必要。
-macOSではXcode、WindowsではMicrosoft C++ Build ToolsとWebView2を用意する。
-詳細は[Tauriの前提条件](https://v2.tauri.app/start/prerequisites/)を参照。
+## Repeat a click or key press
+
+1. On macOS, grant LoopAct Accessibility permission. Use **Open System Settings** in the app, then enable LoopAct under **Privacy & Security → Accessibility**. [Apple’s Accessibility permission guide](https://support.apple.com/guide/mac-help/mh43185/mac)
+2. Choose **Click** or **Key press**. For clicks, choose left, right or middle, single or double, and either the current cursor position or a fixed point on screen. For key presses, record a key with any modifiers you want to send.
+3. Set the interval and choose when to stop. For a first test, try **500 ms** and a count of **3**. You can also stop after a set time or keep repeating until you stop it yourself.
+4. Bring the target app to the front, move the cursor if needed, and press **F6**. While LoopAct is running, press **F6** again or choose **Stop** in LoopAct or its tray menu. Check the status before pressing F6 if you set a count or time limit. Once LoopAct stops, F6 starts a new run.
+
+In fixed position mode, use **Pick on screen** and click the point you want. Press Esc or right-click to cancel. The picker closes after about 30 seconds.
+
+Closing the settings window leaves LoopAct running in the macOS menu bar or Windows system tray. Choose **Open settings** to reopen the window or **Quit LoopAct** to exit.
+
+## Save a setup or change the language
+
+Use **Save current settings** to name a preset. Apply it from the list when you want to reuse it. You can also rename or delete it there.
+
+Use **Start/stop hotkey** to change F6. LoopAct pauses the shortcut while you record a key. If the new shortcut cannot be registered, LoopAct keeps the previous setting.
+
+Under **Language**, choose **System default**, **日本語** or **English**. System default uses Japanese when your OS language is Japanese and English otherwise.
+
+## Limits
+
+- LoopAct repeats one action at a time. The minimum interval is **10 ms**. At short intervals, the receiving app may interpret single clicks as double-clicks.
+- Input goes to the foreground app. On Windows, LoopAct may be unable to send input to apps running as administrator.
+
+## Local data and updates
+
+Repeat settings, shortcuts, presets and language preferences stay on your device. LoopAct does not log or transmit the clicks and keys it sends. [Settings file location](docs/03_spec/settings.md#保存先)
+
+LoopAct contacts GitHub to check for updates after startup. You can also choose **Check for updates** in the app or tray menu. LoopAct installs an update when you choose **Update and restart**.
+
+## Run from source
+
+Install Node.js 24, Rust stable and the tools for your OS. [Tauri development prerequisites](https://v2.tauri.app/start/prerequisites/)
+
+Run these commands from the repository root.
 
 ```sh
 npm ci
 npm run desktop:dev
 ```
 
-macOSアプリを生成する。
+On macOS, if you prefer to launch and grant Accessibility permission to a `.app` bundle, run `npm run desktop:build` and open `src-tauri/target/release/bundle/macos/LoopAct.app`. On Windows, run `npm run desktop:build:windows` to build a local installer.
+
+Run the frontend and Rust tests with these commands.
 
 ```sh
-npm run desktop:build
+npm test
+cargo test --manifest-path src-tauri/Cargo.toml
 ```
 
-Windows上では次のコマンドでNSISインストーラーを生成する。
+The app uses Tauri and Rust for desktop integration, and React and TypeScript for the interface. The project documentation is mainly in Japanese. [Project docs](docs/README.md) · [Release guide](docs/06_execution/releases.md) · [Report an issue](https://github.com/KaiShoya/LoopAct/issues)
 
-```sh
-npm run desktop:build:windows
-```
+## License
 
-`npm run dev` はブラウザでUIを開発するためのコマンド。
-入力の送信はデスクトップアプリでのみ動作する。
-Rustを標準の場所に入れた場合、desktopコマンドは `~/.cargo/bin` を自動でPATHへ追加する。
-
-## 状態
-
-雛形のみ。
-MVP要件（`docs/02_requirements/mvp.md`）は確定済み。
-仕様（`docs/03_spec/`）は下書きで、実装は未着手。
-
-## ライセンス
-
-[MIT License](LICENSE)
+[MIT](LICENSE)

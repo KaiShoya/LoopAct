@@ -56,3 +56,7 @@ Rustを標準の場所に入れた場合、desktopコマンドは `~/.cargo/bin`
 雛形のみ。
 MVP要件（`docs/02_requirements/mvp.md`）は確定済み。
 仕様（`docs/03_spec/`）は下書きで、実装は未着手。
+
+## ライセンス
+
+[MIT License](LICENSE)

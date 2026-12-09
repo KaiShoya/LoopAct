@@ -32,6 +32,7 @@
 - [OS実装](03_spec/platform.md)
 - [コマンドとイベント](03_spec/commands.md)
 - [設定とプリセットの保存](03_spec/settings.md)
+- [表示言語](03_spec/localization.md)
 - [アプリ内更新](03_spec/updater.md)
 - 画面: [画面一覧](03_spec/screens/README.md)、[メイン](03_spec/screens/main.md)、[座標指定オーバーレイ](03_spec/screens/point-picker.md)、[メニューバー／通知領域](03_spec/screens/tray.md)
 - [検証計画](06_execution/verification.md)、[リリース手順](06_execution/releases.md)

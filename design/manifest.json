@@ -22,7 +22,7 @@
           "parent": null,
           "size": [
             480,
-            1211
+            1351
           ],
           "preview": "design/previews/main/MAIN-01.png"
         },
@@ -44,7 +44,7 @@
           "parent": "MAIN-01",
           "size": [
             480,
-            1229
+            1369
           ],
           "preview": "design/previews/main/MAIN-03.png"
         },

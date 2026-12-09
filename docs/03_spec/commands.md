@@ -17,7 +17,7 @@ UIはここにあるものだけを使う。
 ## エラー形式
 
 ```ts
-type AppError = { code: string; message: string }; // messageは画面にそのまま出せる日本語
+type AppError = { code: string; message: string }; // messageは日本語の既定文言。UIは表示言語の辞書へ対応付ける
 ```
 
 | code | 意味 |
@@ -41,6 +41,7 @@ type AppError = { code: string; message: string }; // messageは画面にその�
 | --- | --- | --- |
 | `get_state` | — | `AppState`（下記） |
 | `save_config` | `config: ActionConfig` | `{ issues: Issue[] }`。保存は常に行い、検証結果を返す |
+| `set_language` | `language: "system" \| "ja" \| "en"` | `{ language, locale: "ja" \| "en" }`。保存成功後にトレイを更新 |
 | `set_hotkey` | `hotkey: Hotkey` | `HotkeyStatus` |
 | `suspend_hotkey` | `suspended: boolean` | `HotkeyStatus`。キーの記録中にホットキーを一時的に外す・登録し直す（[OS実装](platform.md#キーの記録中のホットキー)） |
 | `toggle_run` | — | `RunState`。開始できないときは `AppError` |
@@ -67,6 +68,8 @@ type AppState = {
   run: RunState;
   permission: { granted: boolean };
   notice: "settingsReset" | "newerSettings" | null; // 起動時の設定読み込みの結果
+  language: "system" | "ja" | "en";
+  locale: "ja" | "en";
   version: string;
 };
 type Issue = { field: string; message: string };

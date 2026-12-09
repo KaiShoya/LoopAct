@@ -130,3 +130,9 @@ Intel MacとLinuxは現時点では対象外（`../05_discussions/platform-suppo
 
 - [更新と配布](updates.md)
 - [OS差分の切り出し](../04_decisions/2026-12-09-platform-abstraction.md)
+
+## 表示言語
+
+日本語・英語で利用できる。
+初期表示はOSの言語に合わせ、日本語以外なら英語にする。
+利用者が画面で言語を変更し、その選択を次回起動時も使える。

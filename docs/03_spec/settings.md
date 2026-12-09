@@ -25,6 +25,7 @@ Tauriの `app_config_dir` の `settings.json`。
 ```json
 {
   "schemaVersion": 1,
+  "language": "system",
   "config": { "...": "ActionConfig" },
   "hotkey": { "key": "F6", "modifiers": [] },
   "presets": [
@@ -79,3 +80,12 @@ Tauriの `app_config_dir` の `settings.json`。
 ## 関連資料
 
 - [コマンドとイベント](commands.md)
+
+## 表示言語
+
+`language`は`system`・`ja`・`en`のみ。
+初期値と既存ファイルで項目がない場合は`system`。
+既存のschemaVersion 1に後方互換の任意項目として追加する。
+不正な値は形式エラーとして既存の初期化処理に従う。
+言語はプリセットに含めない。
+保存失敗時は以前の言語を維持する。

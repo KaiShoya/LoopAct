@@ -10,3 +10,6 @@
 | tray | TRAY | [メニューバー／通知領域](tray.md) | メニュー | `design/features/tray.fig` | TRAY-01 | デザイン作成済み・未実装 |
 
 共通部品は [design/foundations/catalog.json](../../../design/foundations/catalog.json) を正とする。
+
+表示言語は[多言語化の設計](../localization.md)に従う。
+MAIN-01・03に言語カードを追加し、PICK・TRAYは同じ構成で文言を切り替える。

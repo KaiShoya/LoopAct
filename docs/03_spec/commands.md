@@ -42,6 +42,7 @@ type AppError = { code: string; message: string }; // messageは画面にその�
 | `get_state` | — | `AppState`（下記） |
 | `save_config` | `config: ActionConfig` | `{ issues: Issue[] }`。保存は常に行い、検証結果を返す |
 | `set_hotkey` | `hotkey: Hotkey` | `HotkeyStatus` |
+| `suspend_hotkey` | `suspended: boolean` | `HotkeyStatus`。キーの記録中にホットキーを一時的に外す・登録し直す（[OS実装](platform.md#キーの記録中のホットキー)） |
 | `toggle_run` | — | `RunState`。開始できないときは `AppError` |
 | `stop_run` | — | `RunState` |
 | `begin_pick` | — | なし。オーバーレイを表示する |

@@ -4,7 +4,7 @@ status: approved
 priority: high
 owner:
 created: 2026-12-09
-updated: 2026-12-09
+updated: 2026-12-10
 related: 2026-12-09-platform-abstraction.md
 tags: [platform, input, hotkey]
 ---
@@ -16,8 +16,9 @@ tags: [platform, input, hotkey]
 - グローバルホットキーは `tauri-plugin-global-shortcut` 2系（内部は `global-hotkey`）を使う。
 - マウスのOS APIは、enigoと同じ版の `core-graphics` 0.25（macOS）と `windows` 0.61（Windows）から呼ぶ。
 - キーは物理キーで送る。macOSは仮想キーコード、Windowsはスキャンコードを `enigo` の `raw` で送る。
-Windowsの拡張キー（矢印・Home など）はスキャンコードで送れないため、仮想キーコードで送る。
-テンキーのEnterは本体のEnterと区別されない。
+Windowsの拡張キー（矢印・Home など）は `enigo` の `raw` で送れないため、仮想キーコードで送る。
+テンキーのEnterは仮想キーコードが本体のEnterと同じため、スキャンコード（0x1C）に拡張キーの印を付けて `SendInput` で直接送る（2026-12-10）。
+テンキーのEnterを区別するアプリ（表計算・ゲームなど）があり、利用者が記録したキーと違うキーを送らないため。
 
 ## 背景
 

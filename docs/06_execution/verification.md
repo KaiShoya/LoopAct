@@ -78,7 +78,8 @@ GitHub Issue（#1〜#3）で管理する。
 対象のコミットは `16c5952`。
 [npm・Tauri・Cargoのバージョンと更新設定](../../scripts/validate-release.mjs)は `v0.1.0` で検証済み。
 画面テスト37件、Rustテスト54件、配布スクリプトのテスト16件、画面ビルド、macOSのClippyに成功した。
-配布用ビルドと更新ファイルの生成は[リリース用ワークフロー](https://github.com/KaiShoya/LoopAct/actions/runs/48357101695)で確認する。
+[リリース用ワークフロー](https://github.com/KaiShoya/LoopAct/actions/runs/48357101695)のWindowsジョブが成功し、インストーラーと更新用署名がDraftに登録された。
+Draftから両ファイルを取得し、アプリに設定した公開鍵でインストーラーの更新用署名を検証した。
 
 ## v0.1.0の実機確認手順
 

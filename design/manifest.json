@@ -22,7 +22,7 @@
           "parent": null,
           "size": [
             480,
-            1351
+            1025
           ],
           "preview": "design/previews/main/MAIN-01.png"
         },
@@ -33,7 +33,7 @@
           "parent": "MAIN-01",
           "size": [
             1004,
-            1568
+            1382
           ],
           "preview": "design/previews/main/MAIN-02.png"
         },
@@ -44,7 +44,7 @@
           "parent": "MAIN-01",
           "size": [
             480,
-            1369
+            1043
           ],
           "preview": "design/previews/main/MAIN-03.png"
         },
@@ -58,6 +58,28 @@
             912
           ],
           "preview": "design/previews/main/MAIN-04.png"
+        },
+        {
+          "code": "MAIN-05",
+          "nodeId": "1049712667:29",
+          "state": "アプリメニュー",
+          "parent": "MAIN-01",
+          "size": [
+            480,
+            1025
+          ],
+          "preview": "design/previews/main/MAIN-05.png"
+        },
+        {
+          "code": "MAIN-06",
+          "nodeId": "1049712667:137",
+          "state": "アプリ設定",
+          "parent": "MAIN-01",
+          "size": [
+            480,
+            1025
+          ],
+          "preview": "design/previews/main/MAIN-06.png"
         }
       ]
     },

@@ -27,7 +27,7 @@ tags: [qa]
 
 | # | 内容 | OS | 結果 |
 | --- | --- | --- | --- |
-| S1 | スケールの異なる2台のディスプレイで、オーバーレイのクリック位置と、CGEventで送ったクリック位置が一致する | macOS | 先送り（[#1](https://github.com/KaiShoya/LoopAct/issues/1)） |
+| S1 | スケールの異なる2台のディスプレイで、オーバーレイのクリック位置と、CGEventで送ったクリック位置が一致する | macOS | 座標変換は確認済み（2026-12-09、倍率2の内蔵と倍率1の外部）。CGEventで送ったクリック位置は実装後に確認する（[#1](https://github.com/KaiShoya/LoopAct/issues/1)） |
 | S2 | `com.apple.symbolichotkeys` を読み、有効なショートカットのキーと修飾キーを取り出せる | macOS | 読めるが、利用者が変更した項目しかない。標準ショートカットとの重複検知は対応しないことにした |
 | S3 | 高分解能タイマーで、10ms間隔・10秒間の送信回数が±2%以内 | Windows | 先送り（[#2](https://github.com/KaiShoya/LoopAct/issues/2)） |
 | S4 | 2台のディスプレイで、`MOUSEEVENTF_VIRTUALDESK` の絶対座標がオーバーレイの位置と一致する | Windows | 先送り（[#3](https://github.com/KaiShoya/LoopAct/issues/3)） |
@@ -37,7 +37,7 @@ tags: [qa]
 
 S1・S3・S4は実機（複数ディスプレイ、Windows）が必要なため、将来の課題として先送りする。仕様どおりに実装し、検証するまでは次を保証しない。GitHub Issue（#1〜#3）で管理する。
 
-- macOS: スケールの異なる複数ディスプレイでの座標指定（S1）
+- macOS: スケールの異なる複数ディスプレイで、CGEventで送ったクリックの位置（S1の残り）
 - Windows: 10ms付近の短い間隔での精度（S3）、複数ディスプレイでの座標指定（S4）
 
 ## リリース前の手動確認

@@ -113,4 +113,8 @@ impl ScreenSpace for FakeScreens {
             .iter()
             .any(|&(l, t, w, h)| x >= l && x < l + w && y >= t && y < t + h)
     }
+
+    fn window_point(&self, window: (f64, f64), scale: f64, client: (f64, f64)) -> (f64, f64) {
+        super::points_from_window(window, scale, client)
+    }
 }

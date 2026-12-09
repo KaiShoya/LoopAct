@@ -169,6 +169,10 @@ impl ScreenSpace for WinScreens {
         // SAFETY: 値で渡した点のモニターを調べるだけのAPI。
         !unsafe { MonitorFromPoint(pt, MONITOR_DEFAULTTONULL) }.is_invalid()
     }
+
+    fn window_point(&self, window: (f64, f64), scale: f64, client: (f64, f64)) -> (f64, f64) {
+        super::pixels_from_window(window, scale, client)
+    }
 }
 
 /// 高分解能の待機可能タイマーを使う時計。

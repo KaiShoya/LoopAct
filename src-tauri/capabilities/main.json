@@ -1,6 +1,11 @@
 {
   "identifier": "main",
-  "description": "メイン画面の基本権限",
-  "windows": ["main"],
-  "permissions": ["core:default"]
+  "description": "メイン画面と座標指定オーバーレイの基本権限",
+  "windows": [
+    "main",
+    "picker-*"
+  ],
+  "permissions": [
+    "core:default"
+  ]
 }

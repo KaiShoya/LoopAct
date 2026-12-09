@@ -108,6 +108,10 @@ impl AppCore {
         self.permission.as_ref()
     }
 
+    pub fn screens(&self) -> &dyn ScreenSpace {
+        self.screens.as_ref()
+    }
+
     fn update<T>(
         &self,
         f: impl FnOnce(&mut Settings) -> Result<T, AppError>,

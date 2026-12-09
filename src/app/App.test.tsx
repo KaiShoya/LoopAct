@@ -1,8 +1,14 @@
 import { render, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
+import { fakeApi } from "../test/fakeApi";
 import App from "./App";
 
-test("アプリ名を表示する", () => {
-  render(<App />);
-  expect(screen.getByRole("heading", { name: "LoopAct" })).toBeTruthy();
+test("通常はメイン画面を出す", async () => {
+  render(<App api={fakeApi().api} route="" windowLabel="main" />);
+  expect(await screen.findByRole("heading", { name: "LoopAct" })).toBeTruthy();
+});
+
+test("#picker では座標指定を出す", () => {
+  render(<App api={fakeApi().api} route="#picker" windowLabel="picker-1" />);
+  expect(screen.getByRole("application", { name: "座標指定" })).toBeTruthy();
 });

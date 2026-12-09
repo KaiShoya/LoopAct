@@ -4,7 +4,7 @@ status: draft
 priority: high
 owner:
 created: 2026-12-09
-updated: 2026-12-09
+updated: 2026-12-10
 related: architecture.md
 tags: [api]
 ---
@@ -45,6 +45,7 @@ type AppError = { code: string; message: string }; // messageは画面にその�
 | `toggle_run` | — | `RunState`。開始できないときは `AppError` |
 | `stop_run` | — | `RunState` |
 | `begin_pick` | — | なし。オーバーレイを表示する |
+| `pick_point` | `x: number, y: number` | なし。オーバーレイ上のクリック位置（ウィンドウ内の座標）を画面座標に直して保存し、指定を終える |
 | `cancel_pick` | — | なし |
 | `save_preset` | `name: string` | `Preset[]`。現在の設定を保存。同名があれば上書きの確認をUIで済ませてから呼ぶ |
 | `apply_preset` | `id: string` | `ActionConfig` |
@@ -64,6 +65,7 @@ type AppState = {
   presets: Preset[];
   run: RunState;
   permission: { granted: boolean };
+  notice: "settingsReset" | "newerSettings" | null; // 起動時の設定読み込みの結果
   version: string;
 };
 type Issue = { field: string; message: string };
@@ -86,6 +88,7 @@ type RunState =
 | `pick-result` | `{ x: number; y: number } \| { cancelled: true }` | 座標指定の終了時。確定した座標は設定に保存済み |
 | `update-available` | `{ version: string }` | 起動時の確認で更新が見つかったとき |
 | `hotkey-status` | `HotkeyStatus` | 起動時の登録結果 |
+| `config` | `ActionConfig` | 座標指定などで、画面の操作以外から設定が変わったとき |
 
 ## 関連資料
 

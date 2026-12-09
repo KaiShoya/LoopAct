@@ -36,6 +36,8 @@ pub trait PermissionChecker: Send + Sync {
 pub trait ScreenSpace: Send + Sync {
     /// 座標がどれかのディスプレイの上にあるか。
     fn contains(&self, x: f64, y: f64) -> bool;
+    /// 座標指定オーバーレイのウィンドウ位置（物理ピクセル）と倍率、ウィンドウ内のクリック位置（CSSピクセル）から画面座標を求める。
+    fn window_point(&self, window: (f64, f64), scale: f64, client: (f64, f64)) -> (f64, f64);
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -77,5 +79,41 @@ pub fn native() -> Native {
         permission: Box::new(windows::WinPermission),
         screens: Box::new(windows::WinScreens),
         clock: std::sync::Arc::new(windows::WinClock::new()),
+    }
+}
+
+/// macOS: ポイント = ウィンドウ位置 ÷ 倍率 + ウィンドウ内の位置（検証記録 S1）。
+pub fn points_from_window(window: (f64, f64), scale: f64, client: (f64, f64)) -> (f64, f64) {
+    (window.0 / scale + client.0, window.1 / scale + client.1)
+}
+
+/// Windows: 物理ピクセル = ウィンドウ位置 + ウィンドウ内の位置 × 倍率。
+pub fn pixels_from_window(window: (f64, f64), scale: f64, client: (f64, f64)) -> (f64, f64) {
+    (window.0 + client.0 * scale, window.1 + client.1 * scale)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn 倍率の異なるディスプレイでのウィンドウ内の位置の変換() {
+        // 内蔵2倍（1800×1169pt）の右に外部1倍（x=1800pt）を置いた構成（S1）。
+        assert_eq!(
+            points_from_window((3600.0, 0.0), 1.0, (10.0, 20.0)),
+            (3610.0, 20.0)
+        );
+        assert_eq!(
+            points_from_window((0.0, 0.0), 2.0, (900.0, 500.0)),
+            (900.0, 500.0)
+        );
+        assert_eq!(
+            points_from_window((1000.0, 200.0), 2.0, (10.0, 10.0)),
+            (510.0, 110.0)
+        );
+        assert_eq!(
+            pixels_from_window((-1920.0, 0.0), 1.5, (100.0, 40.0)),
+            (-1770.0, 60.0)
+        );
     }
 }

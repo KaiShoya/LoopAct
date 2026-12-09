@@ -166,4 +166,8 @@ impl ScreenSpace for MacScreens {
                     && y < b.origin.y + b.size.height
             })
     }
+
+    fn window_point(&self, window: (f64, f64), scale: f64, client: (f64, f64)) -> (f64, f64) {
+        super::points_from_window(window, scale, client)
+    }
 }

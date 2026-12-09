@@ -24,6 +24,8 @@ const PROGRESS_INTERVAL: Duration = Duration::from_millis(250);
 pub struct Desktop {
     pub core: AppCore,
     pub hotkey_status: Mutex<HotkeyStatus>,
+    /// キーの記録中で、ホットキーの登録を外しているか。
+    pub hotkey_suspended: Mutex<bool>,
 }
 
 /// メイン画面を表示して前面に出す。
@@ -108,6 +110,7 @@ pub fn run() {
             app.manage(Desktop {
                 core,
                 hotkey_status: Mutex::new(status),
+                hotkey_suspended: Mutex::new(false),
             });
             app.manage(updater::Updates::default());
             tray::create(app.handle())?;

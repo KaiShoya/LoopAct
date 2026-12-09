@@ -19,6 +19,8 @@ export interface Api {
   getState(): Promise<AppState>;
   saveConfig(config: ActionConfig): Promise<{ issues: Issue[] }>;
   setHotkey(hotkey: Hotkey): Promise<HotkeyStatus>;
+  /** キーの記録中にホットキーを一時的に外す・登録し直す。 */
+  suspendHotkey(suspended: boolean): Promise<HotkeyStatus>;
   toggleRun(): Promise<RunState>;
   stopRun(): Promise<RunState>;
   beginPick(): Promise<void>;
@@ -50,6 +52,7 @@ export const tauriApi: Api = {
   getState: () => invoke("get_state"),
   saveConfig: (config) => invoke("save_config", { config }),
   setHotkey: (hotkey) => invoke("set_hotkey", { hotkey }),
+  suspendHotkey: (suspended) => invoke("suspend_hotkey", { suspended }),
   toggleRun: () => invoke("toggle_run"),
   stopRun: () => invoke("stop_run"),
   beginPick: () => invoke("begin_pick"),

@@ -204,6 +204,16 @@ export function MainScreen({
     };
   }, [api, reload, fail, checkUpdate]);
 
+  // キーの記録中は、押したキーでホットキーが動かないよう登録を外す。
+  const isRecording = recording !== null;
+  useEffect(() => {
+    if (!isRecording) return;
+    api.suspendHotkey(true).catch(() => {});
+    return () => {
+      api.suspendHotkey(false).catch(() => {});
+    };
+  }, [api, isRecording]);
+
   const running = app?.run.kind === "running";
   useEffect(() => {
     if (!running) return;

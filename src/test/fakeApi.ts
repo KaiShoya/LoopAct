@@ -73,6 +73,11 @@ export function fakeApi(initial: AppState = baseState()) {
       state.hotkey = copy(hotkey);
       return { kind: "registered" };
     }),
+    suspendHotkey: vi.fn(
+      async (_suspended: boolean): Promise<HotkeyStatus> => ({
+        kind: "registered",
+      }),
+    ),
     toggleRun: vi.fn(async (): Promise<RunState> => {
       state.run = { kind: "running", startedAt: 0, sent: 0 };
       return copy(state.run);

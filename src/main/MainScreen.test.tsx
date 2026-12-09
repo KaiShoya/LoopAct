@@ -277,4 +277,31 @@ describe("メイン画面", () => {
     fireEvent.click(screen.getByRole("button", { name: "閉じる" }));
     expect(screen.queryByText(M.resetTitle)).toBeNull();
   });
+  test("キーの記録中はホットキーを一時的に外し、終えたら戻す", async () => {
+    const f = await setup();
+    fireEvent.click(screen.getByRole("radio", { name: "キー入力" }));
+    const field = screen.getByRole("button", { name: "送るキー" });
+    fireEvent.click(field);
+    await waitFor(() =>
+      expect(f.api.suspendHotkey).toHaveBeenLastCalledWith(true),
+    );
+    fireEvent.keyDown(field, { code: "Escape" });
+    await waitFor(() =>
+      expect(f.api.suspendHotkey).toHaveBeenLastCalledWith(false),
+    );
+
+    const hotkey = screen.getByRole("button", {
+      name: "開始・停止のホットキー",
+    });
+    fireEvent.click(hotkey);
+    await waitFor(() =>
+      expect(f.api.suspendHotkey).toHaveBeenLastCalledWith(true),
+    );
+    fireEvent.keyDown(hotkey, { code: "F8" });
+    await waitFor(() =>
+      expect(f.api.suspendHotkey).toHaveBeenLastCalledWith(false),
+    );
+    expect(f.api.setHotkey).toHaveBeenCalledWith({ key: "F8", modifiers: [] });
+    expect(f.api.suspendHotkey).toHaveBeenCalledTimes(4);
+  });
 });

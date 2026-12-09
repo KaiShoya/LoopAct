@@ -55,6 +55,8 @@ fn set_hotkey(
     hotkey: Hotkey,
 ) -> Result<HotkeyStatus, AppError> {
     validate_hotkey(&hotkey).map_err(|m| AppError::new(ErrorCode::HotkeyInvalid, m))?;
+    // 新しいホットキーか元のホットキーを登録するので、記録中の一時停止もここで終わる。
+    *desktop.hotkey_suspended.lock().unwrap() = false;
     let previous = desktop.core.hotkey();
     let status = hotkey::register(&app, Some(&previous), &hotkey);
     if status == HotkeyStatus::Registered {
@@ -66,6 +68,11 @@ fn set_hotkey(
     *desktop.hotkey_status.lock().unwrap() = status.clone();
     hotkey::emit_status(&app, &status);
     Ok(status)
+}
+
+#[tauri::command]
+fn suspend_hotkey(app: AppHandle, suspended: bool) -> HotkeyStatus {
+    hotkey::suspend(&app, suspended)
 }
 
 #[tauri::command]
@@ -151,6 +158,7 @@ pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static 
         get_state,
         save_config,
         set_hotkey,
+        suspend_hotkey,
         toggle_run,
         stop_run,
         begin_pick,

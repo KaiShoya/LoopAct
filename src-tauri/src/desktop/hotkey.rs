@@ -92,3 +92,31 @@ pub fn register(app: &AppHandle, previous: Option<&Hotkey>, next: &Hotkey) -> Ho
 pub fn emit_status(app: &AppHandle, status: &HotkeyStatus) {
     let _ = app.emit("hotkey-status", status);
 }
+
+/// キーの記録中はホットキーの登録を外し、終わったら登録し直す（`docs/03_spec/platform.md#キーの記録中のホットキー`）。
+pub fn suspend(app: &AppHandle, suspended: bool) -> HotkeyStatus {
+    let desktop = app.state::<Desktop>();
+    let mut flag = desktop.hotkey_suspended.lock().unwrap();
+    let current = desktop.core.hotkey();
+    if *flag == suspended {
+        return desktop.hotkey_status.lock().unwrap().clone();
+    }
+    *flag = suspended;
+    if suspended {
+        if let Some(sc) = shortcut(&current) {
+            let _ = app.global_shortcut().unregister(sc);
+        }
+        return desktop.hotkey_status.lock().unwrap().clone();
+    }
+    let status = register(app, None, &current);
+    let changed = {
+        let mut st = desktop.hotkey_status.lock().unwrap();
+        let changed = *st != status;
+        *st = status.clone();
+        changed
+    };
+    if changed {
+        emit_status(app, &status);
+    }
+    status
+}

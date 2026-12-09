@@ -6,9 +6,15 @@ use crate::automation::input::Input;
 use crate::automation::signal::StopSignal;
 
 pub mod fake;
+pub mod keymap;
 mod std_clock;
 
 pub use std_clock::StdClock;
+
+#[cfg(target_os = "macos")]
+mod macos;
+#[cfg(target_os = "windows")]
+mod windows;
 
 /// 送信の失敗。理由は開発者向けで、送信内容は含めない。
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -44,4 +50,32 @@ pub trait Clock: Send + Sync {
     fn now(&self) -> Duration;
     /// `deadline`（起点からの経過時間）まで待つ。停止要求で中断する。
     fn wait_until(&self, deadline: Duration, stop: &StopSignal) -> WaitResult;
+}
+
+/// ビルド対象OSの実装一式。
+pub struct Native {
+    pub sender: Box<dyn InputSender>,
+    pub permission: Box<dyn PermissionChecker>,
+    pub screens: Box<dyn ScreenSpace>,
+    pub clock: std::sync::Arc<dyn Clock>,
+}
+
+#[cfg(target_os = "macos")]
+pub fn native() -> Native {
+    Native {
+        sender: Box::new(macos::MacSender::new()),
+        permission: Box::new(macos::MacPermission),
+        screens: Box::new(macos::MacScreens),
+        clock: std::sync::Arc::new(StdClock::new()),
+    }
+}
+
+#[cfg(target_os = "windows")]
+pub fn native() -> Native {
+    Native {
+        sender: Box::new(windows::WinSender::new()),
+        permission: Box::new(windows::WinPermission),
+        screens: Box::new(windows::WinScreens),
+        clock: std::sync::Arc::new(windows::WinClock::new()),
+    }
 }

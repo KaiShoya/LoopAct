@@ -14,6 +14,10 @@ tags: [platform, input, hotkey]
 - マウス操作は各OSのAPIを直接使う（macOSはCGEvent、WindowsはSendInput）。
 - キー入力は `enigo` 0.6系を各OS実装の内側で使う。
 - グローバルホットキーは `tauri-plugin-global-shortcut` 2系（内部は `global-hotkey`）を使う。
+- マウスのOS APIは、enigoと同じ版の `core-graphics` 0.25（macOS）と `windows` 0.61（Windows）から呼ぶ。
+- キーは物理キーで送る。macOSは仮想キーコード、Windowsはスキャンコードを `enigo` の `raw` で送る。
+Windowsの拡張キー（矢印・Home など）はスキャンコードで送れないため、仮想キーコードで送る。
+テンキーのEnterは本体のEnterと区別されない。
 
 ## 背景
 

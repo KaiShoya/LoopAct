@@ -1,0 +1,92 @@
+---
+title: コマンドとイベント
+status: draft
+priority: high
+owner:
+created: 2026-12-09
+updated: 2026-12-09
+related: architecture.md
+tags: [api]
+---
+
+# 概要
+
+UIとRustの間のTauriコマンドとイベント。UIはここにあるものだけを使う。
+
+## エラー形式
+
+```ts
+type AppError = { code: string; message: string }; // messageは画面にそのまま出せる日本語
+```
+
+| code | 意味 |
+| --- | --- |
+| `INVALID_CONFIG` | 設定の検証に失敗。`issues` に項目ごとのエラーを含む |
+| `PERMISSION_REQUIRED` | 入力送信の権限がない |
+| `POSITION_OFFSCREEN` | 指定座標がどのディスプレイにもない |
+| `PICKING` | 座標指定モード中 |
+| `SEND_FAILED` | 入力の送信に失敗 |
+| `PRESET_NOT_FOUND` | プリセットがない |
+| `PRESET_NAME_INVALID` | プリセット名が空・長すぎる・重複 |
+| `HOTKEY_INVALID` | ホットキーとして使えないキー |
+| `UPDATE_FAILED` | 更新の確認・取得・適用に失敗 |
+| `INTERNAL` | その他 |
+
+エラー文言に、送信したキー・座標などの入力内容を含めない。
+
+## コマンド
+
+| コマンド | 入力 | 結果 |
+| --- | --- | --- |
+| `get_state` | — | `AppState`（下記） |
+| `save_config` | `config: ActionConfig` | `{ issues: Issue[] }`。保存は常に行い、検証結果を返す |
+| `set_hotkey` | `hotkey: Hotkey` | `HotkeyStatus` |
+| `toggle_run` | — | `RunState`。開始できないときは `AppError` |
+| `stop_run` | — | `RunState` |
+| `begin_pick` | — | なし。オーバーレイを表示する |
+| `cancel_pick` | — | なし |
+| `save_preset` | `name: string` | `Preset[]`。現在の設定を保存。同名があれば上書きの確認をUIで済ませてから呼ぶ |
+| `apply_preset` | `id: string` | `ActionConfig` |
+| `rename_preset` | `id: string, name: string` | `Preset[]` |
+| `delete_preset` | `id: string` | `Preset[]` |
+| `check_permission` | — | `{ granted: boolean }` |
+| `open_permission_settings` | — | なし |
+| `check_update` | — | `{ available: false } \| { available: true; version: string; notes: string }` |
+| `install_update` | `onProgress: Channel` | なし。適用後に再起動する |
+
+```ts
+type AppState = {
+  config: ActionConfig;
+  issues: Issue[];
+  hotkey: Hotkey;
+  hotkeyStatus: HotkeyStatus;
+  presets: Preset[];
+  run: RunState;
+  permission: { granted: boolean };
+  version: string;
+};
+type Issue = { field: string; message: string };
+type Hotkey = { key: KeyCode; modifiers: Modifier[] };
+type HotkeyStatus =
+  | { kind: "registered"; conflicts: string[] } // conflictsはOS標準ショートカットの名前
+  | { kind: "failed"; reason: "alreadyRegistered" | "other" };
+type Preset = { id: string; name: string; config: ActionConfig };
+type RunState =
+  | { kind: "idle"; lastError?: AppError }
+  | { kind: "running"; startedAt: number; sent: number }
+  | { kind: "picking" };
+```
+
+## イベント
+
+| イベント | 内容 | 頻度 |
+| --- | --- | --- |
+| `run-state` | `RunState` | 状態が変わったとき。`running` 中の `sent` は最大で250msに1回 |
+| `pick-result` | `{ x: number; y: number } \| { cancelled: true }` | 座標指定の終了時。確定した座標は設定に保存済み |
+| `update-available` | `{ version: string }` | 起動時の確認で更新が見つかったとき |
+| `hotkey-status` | `HotkeyStatus` | 起動時の登録結果 |
+
+## 関連資料
+
+- [連打の動作](automation.md)
+- [設定とプリセットの保存](settings.md)

@@ -38,4 +38,4 @@ npm run desktop:build:windows
 
 ## 状態
 
-雛形のみ。MVP要件（`docs/02_requirements/mvp.md`）は確定済みで、仕様と実装は未着手。
+雛形のみ。MVP要件（`docs/02_requirements/mvp.md`）は確定済み。仕様（`docs/03_spec/`）は下書きで、実装は未着手。

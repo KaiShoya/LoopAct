@@ -11,8 +11,6 @@ tags: [platform, input, permissions]
 
 # 論点
 
-- 入力送信とグローバルホットキーに使うライブラリ（仕様作成時に検証して決める）。
-
 決定済み（2026-12-09）:
 
 - Linux と Intel Mac は現時点では対象外。将来追加するときは、OS差分のtraitに実装を追加し、この文書の検討状況から再検討する。
@@ -20,6 +18,9 @@ tags: [platform, input, permissions]
 - 最低OSバージョンは macOS 26（Apple Silicon）・Windows 11（JDLバックアップ分析と同じ）。
 - OS差分の構成は `../04_decisions/2026-12-09-platform-abstraction.md`。
 - 配布と署名は `../04_decisions/2026-12-09-public-updater.md`。
+- ライブラリは `../04_decisions/2026-12-09-input-backends.md`。
+
+未確定の論点はない。この文書はLinux・Intel Macを再検討するときの資料として残す。
 
 ## 背景
 
@@ -56,7 +57,7 @@ WindowsとmacOSは必須。Linuxは要望があるが未決。Linuxを追加す�
 
 ## 結論
 
-選択肢1を採用する。Linux は現時点では対応しない（2026-12-09）。対象OSは `../02_requirements/mvp.md` に反映済み。ライブラリの選定は仕様の作成時に検証して決める。
+選択肢1を採用する。Linux は現時点では対応しない（2026-12-09）。対象OSは `../02_requirements/mvp.md` に反映済み。ライブラリは `../04_decisions/2026-12-09-input-backends.md` で決定した。
 
 ## 関連資料
 

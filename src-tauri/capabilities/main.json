@@ -1,0 +1,6 @@
+{
+  "identifier": "main",
+  "description": "メイン画面の基本権限",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

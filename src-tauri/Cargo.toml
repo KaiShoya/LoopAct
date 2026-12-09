@@ -1,0 +1,22 @@
+[package]
+name = "loopact"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "loopact"
+
+[[bin]]
+name = "loopact"
+path = "src/main.rs"
+required-features = ["desktop"]
+
+[features]
+default = []
+desktop = ["dep:tauri"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", optional = true, features = [] }

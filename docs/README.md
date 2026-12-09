@@ -1,0 +1,35 @@
+# ドキュメント
+
+このディレクトリはプロダクト仕様の唯一の正本（Source of Truth）です。
+コミットしない作業用成果物はリポジトリルートの `tmp/<作業名>/` に置きます。
+
+## ディレクトリ構成
+
+| ディレクトリ | 内容 |
+| --- | --- |
+| `00_templates/` | 新規ドキュメントのテンプレート |
+| `01_product/` | プロダクト概要・コンセプト・ビジョン・MVP・ペルソナ |
+| `02_requirements/` | ユーザー要件・画面要件・ユースケース（何を実現するか。実装方法は書かない） |
+| `03_spec/` | 実装仕様・API・DB・画面仕様（どう実装するか。Why は書かない） |
+| `04_decisions/` | 決定記録（ADR）。`YYYY-MM-DD-<slug>.md` |
+| `05_discussions/` | 未確定事項・設計議論 |
+| `06_execution/` | 開発・デプロイ・QA・リリースの実行資料 |
+
+## 主要ドキュメント
+
+- [技術構成の決定](04_decisions/2026-12-09-tech-stack.md)
+- [対象OSと入力送信の制約](05_discussions/platform-support.md)
+
+## status
+
+| status | 意味 |
+| --- | --- |
+| draft | 作成中 |
+| discussion | 議論中 |
+| approved | 承認済み |
+| implemented | 実装済み |
+| deprecated | 廃止 |
+
+## priority
+
+critical / high / medium / low / icebox

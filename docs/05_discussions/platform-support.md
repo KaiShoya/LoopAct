@@ -1,6 +1,6 @@
 ---
 title: 対象OSと入力送信の制約
-status: discussion
+status: approved
 priority: high
 owner:
 created: 2026-12-09
@@ -11,14 +11,19 @@ tags: [platform, input, permissions]
 
 # 論点
 
-- Linux を対象OSに含めるか。含める場合、X11 と Wayland のどちらまで対応するか。
-- 各OSの最低バージョン。
-- 入力送信とグローバルホットキーに使うライブラリ。
-- OS権限の扱いと、配布時の署名。
+- 入力送信とグローバルホットキーに使うライブラリ（仕様作成時に検証して決める）。
+
+決定済み（2026-12-09）:
+
+- Linux と Intel Mac は現時点では対象外。将来追加するときは、OS差分のtraitに実装を追加し、この文書の検討状況から再検討する。
+
+- 最低OSバージョンは macOS 26（Apple Silicon）・Windows 11（JDLバックアップ分析と同じ）。
+- OS差分の構成は `../04_decisions/2026-12-09-platform-abstraction.md`。
+- 配布と署名は `../04_decisions/2026-12-09-public-updater.md`。
 
 ## 背景
 
-WindowsとmacOSは必須。Linuxは要望があるが未決。OSごとに入力送信の仕組みと制約が異なる。
+WindowsとmacOSは必須。Linuxは要望があるが未決。Linuxを追加するときは、OS差分のtraitに実装を追加する。OSごとに入力送信の仕組みと制約が異なる。
 
 ## 検討状況
 
@@ -51,7 +56,7 @@ WindowsとmacOSは必須。Linuxは要望があるが未決。OSごとに入力�
 
 ## 結論
 
-未定。決まったら requirements / spec へ反映し、必要なら `04_decisions/` に決定記録を作成する。
+選択肢1を採用する。Linux は現時点では対応しない（2026-12-09）。対象OSは `../02_requirements/mvp.md` に反映済み。ライブラリの選定は仕様の作成時に検証して決める。
 
 ## 関連資料
 

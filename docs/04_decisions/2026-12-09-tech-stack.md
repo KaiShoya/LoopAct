@@ -1,6 +1,6 @@
 ---
 title: 技術構成
-status: draft
+status: approved
 priority: high
 owner:
 created: 2026-12-09
@@ -72,6 +72,8 @@ Electronは配布サイズとネイティブモジュール管理の負担に見
 
 - 入力送信: `enigo` crate
 - グローバルホットキー: `tauri-plugin-global-shortcut`
+
+OS依存処理の構成は [OS差分をtraitと実装に切り出す](2026-12-09-platform-abstraction.md) に従う。
 
 ## 関連資料
 

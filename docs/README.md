@@ -17,7 +17,11 @@
 
 ## 主要ドキュメント
 
+- [MVP要件](02_requirements/mvp.md)
+- [アプリ内更新と配布](02_requirements/updates.md)
 - [技術構成の決定](04_decisions/2026-12-09-tech-stack.md)
+- [OS差分をtraitと実装に切り出す](04_decisions/2026-12-09-platform-abstraction.md)
+- [公開GitHub Releasesからのアプリ内更新](04_decisions/2026-12-09-public-updater.md)
 - [対象OSと入力送信の制約](05_discussions/platform-support.md)
 
 ## status

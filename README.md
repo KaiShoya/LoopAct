@@ -1,6 +1,6 @@
 # LoopAct
 
-マウスクリックや特定のキー入力を、指定した間隔で繰り返し送信するデスクトップアプリ。対象OSはWindowsとmacOS。Linux対応は未決（`docs/05_discussions/platform-support.md`）。
+マウスクリックや特定のキー入力を、指定した間隔で繰り返し送信するデスクトップアプリ。対象OSはmacOS 26以上（Apple Silicon）とWindows 11。macOSではメニューバー、Windowsでは通知領域に常駐し、グローバルホットキーで開始・停止する。Intel MacとLinuxは現時点では対象外（`docs/05_discussions/platform-support.md`）。
 
 技術構成はTauri 2（Rust）とReact + TypeScript + Vite（`docs/04_decisions/2026-12-09-tech-stack.md`）。
 
@@ -38,4 +38,4 @@ npm run desktop:build:windows
 
 ## 状態
 
-雛形のみ。要件・仕様は未作成で、連打機能は未実装。
+雛形のみ。MVP要件（`docs/02_requirements/mvp.md`）は確定済みで、仕様と実装は未着手。

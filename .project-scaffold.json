@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "standardName": "Brace Labs Project Standard",
   "scaffoldSource": "git@github.com:bracelabs/project-scaffold-standard.git",
-  "scaffoldRef": "2026-12-09T11:11:31Z",
-  "scaffoldRefExact": false,
-  "appliedAt": "2026-12-09T11:11:31Z"
+  "scaffoldRef": "d3ab7176dab6ac8e269bd699bbdd5dbb09d6cd47",
+  "scaffoldRefExact": true,
+  "appliedAt": "2026-12-09T13:27:17Z"
 }

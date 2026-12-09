@@ -17,13 +17,17 @@ tags: [platform, input, hotkey]
 
 ## 背景
 
-`../05_discussions/platform-support.md` で、ライブラリは仕様作成時に検証して決めるとしていた。2026-12-09に `enigo` 0.6.1、`global-hotkey` 0.8.0 のソースを確認した。
+`../05_discussions/platform-support.md` で、ライブラリは仕様作成時に検証して決めるとしていた。
+2026-12-09に `enigo` 0.6.1、`global-hotkey` 0.8.0 のソースを確認した。
 
 ## 確認した事実
 
-- `enigo` のmacOS実装は、同じボタンの前回の押下からOSのダブルクリック間隔以内なら、クリック回数（`MOUSE_EVENT_CLICK_STATE`）を自動で1つずつ増やす。ダブルクリックを連打すると、2組目が3・4回目として送られる。
-- `enigo` のWindows実装は、絶対座標を `SM_CXSCREEN`／`SM_CYSCREEN`（メインディスプレイの大きさ）で正規化し、`MOUSEEVENTF_VIRTUALDESK` を使わない。サブディスプレイ上の座標へ正しく移動できない。
-- `global-hotkey` はWindowsで `RegisterHotKey` が `ERROR_HOTKEY_ALREADY_REGISTERED` を返すと `AlreadyRegistered` を返す。macOSの `RegisterEventHotKey` の失敗は `FailedToRegister` にまとめられ、他アプリとの重複かどうかを区別できない。
+- `enigo` のmacOS実装は、同じボタンの前回の押下からOSのダブルクリック間隔以内なら、クリック回数（`MOUSE_EVENT_CLICK_STATE`）を自動で1つずつ増やす。
+ダブルクリックを連打すると、2組目が3・4回目として送られる。
+- `enigo` のWindows実装は、絶対座標を `SM_CXSCREEN`／`SM_CYSCREEN`（メインディスプレイの大きさ）で正規化し、`MOUSEEVENTF_VIRTUALDESK` を使わない。
+サブディスプレイ上の座標へ正しく移動できない。
+- `global-hotkey` はWindowsで `RegisterHotKey` が `ERROR_HOTKEY_ALREADY_REGISTERED` を返すと `AlreadyRegistered` を返す。
+macOSの `RegisterEventHotKey` の失敗は `FailedToRegister` にまとめられ、他アプリとの重複かどうかを区別できない。
 
 ## 検討した案
 
@@ -60,11 +64,13 @@ tags: [platform, input, hotkey]
 
 ## 採用理由
 
-要件を満たせない部分だけを自前にし、それ以外は既存のcrateを使える。OS差分のtraitの内側で使い分けるため、後から案3へ移しても他の層に影響しない。
+要件を満たせない部分だけを自前にし、それ以外は既存のcrateを使える。
+OS差分のtraitの内側で使い分けるため、後から案3へ移しても他の層に影響しない。
 
 ## 採用しなかった理由
 
-案2は要件を満たせない。案3はMVPでは保守コストが高い。
+案2は要件を満たせない。
+案3はMVPでは保守コストが高い。
 
 ## 影響範囲
 

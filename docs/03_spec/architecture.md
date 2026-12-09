@@ -37,13 +37,17 @@ src-tauri/src/
     └── updater.rs            アプリ内更新
 ```
 
-- `automation` と `settings` はTauriに依存しない。`cargo test`（desktop featureなし）で検証する。
-- `platform` のtraitは [OS実装](platform.md) で定義する。`cfg(target_os)` は `platform/mod.rs` だけで使う。
+- `automation` と `settings` はTauriに依存しない。
+`cargo test`（desktop featureなし）で検証する。
+- `platform` のtraitは [OS実装](platform.md) で定義する。
+`cfg(target_os)` は `platform/mod.rs` だけで使う。
 - `desktop` はTauriの状態として `Runner` と `SettingsStore` を保持し、UI・トレイ・ホットキーからの操作を同じ `Runner` へ渡す。
 
 ## スレッド
 
-- 連打は専用スレッドで実行する。開始のたびに1本作り、停止で終了する。同時に2本以上動かさない。
+- 連打は専用スレッドで実行する。
+開始のたびに1本作り、停止で終了する。
+同時に2本以上動かさない。
 - 停止要求は `Runner` が持つ停止フラグと条件変数で伝え、待機中のスレッドをすぐに起こす。
 - 実行状態の変化は `run-state` イベントでUIとトレイへ通知する。
 

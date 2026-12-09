@@ -9,6 +9,16 @@
 
 .DS_Store
 
+# マシン固有の共有スキル管理元へのリンク
+/.agents/shared-skills
+
+# 共有スキルは非公開の管理元を参照するため、公開リポジトリでは追跡しない（AGENTS.md 参照）
+/.project-skills.json
+/docs/06_execution/skills.md
+/.agents/
+/.claude/skills/
+/.codex/skills/
+
 /node_modules/
 /dist/
 /src-tauri/target/

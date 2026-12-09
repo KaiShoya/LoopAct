@@ -44,6 +44,13 @@ type DialogState =
   | { kind: "overwrite"; name: string }
   | { kind: "delete"; preset: Preset }
   | null;
+type UpdateState =
+  | { kind: "none" }
+  | { kind: "checking" }
+  | { kind: "available"; version: string; notes: string }
+  | { kind: "downloading"; percent: number | null }
+  | { kind: "failed"; retry: { version: string; notes: string } | null }
+  | { kind: "latest" };
 
 function numbersOf(c: ActionConfig, prev?: Numbers): Numbers {
   return {
@@ -104,6 +111,7 @@ export function MainScreen({
   } | null>(null);
   const [noticeClosed, setNoticeClosed] = useState(false);
   const [tick, setTick] = useState(0);
+  const [update, setUpdate] = useState<UpdateState>({ kind: "none" });
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const fail = useCallback((e: unknown) => {
@@ -119,6 +127,40 @@ export function MainScreen({
     setLocalErrors({});
     if (s.hotkeyStatus.kind === "failed") setHotkeyError(M.hotkeyTaken);
   }, [api]);
+
+  /** 手動の確認。失敗も画面に出す。 */
+  const checkUpdate = useCallback(async () => {
+    setUpdate({ kind: "checking" });
+    try {
+      const r = await api.checkUpdate();
+      setUpdate(
+        r.available
+          ? { kind: "available", version: r.version, notes: r.notes }
+          : { kind: "latest" },
+      );
+    } catch {
+      setUpdate({ kind: "failed", retry: null });
+    }
+  }, [api]);
+
+  const installUpdate = useCallback(
+    async (target: { version: string; notes: string }) => {
+      setUpdate({ kind: "downloading", percent: 0 });
+      try {
+        await api.installUpdate(({ downloaded, total }) =>
+          setUpdate({
+            kind: "downloading",
+            percent: total
+              ? Math.min(100, Math.floor((downloaded / total) * 100))
+              : null,
+          }),
+        );
+      } catch {
+        setUpdate({ kind: "failed", retry: target });
+      }
+    },
+    [api],
+  );
 
   useEffect(() => {
     reload().catch(fail);
@@ -142,6 +184,12 @@ export function MainScreen({
         setStartError(null);
         reload().catch(fail);
       }),
+      api.onUpdateAvailable(({ version, notes }) =>
+        setUpdate((u) =>
+          u.kind === "downloading" ? u : { kind: "available", version, notes },
+        ),
+      ),
+      api.onUpdateCheckRequested(() => void checkUpdate()),
     ];
     const onFocus = () =>
       api
@@ -154,7 +202,7 @@ export function MainScreen({
       subs.forEach((p) => p.then((un) => un()).catch(() => {}));
       if (saveTimer.current) clearTimeout(saveTimer.current);
     };
-  }, [api, reload, fail]);
+  }, [api, reload, fail, checkUpdate]);
 
   const running = app?.run.kind === "running";
   useEffect(() => {
@@ -309,6 +357,7 @@ export function MainScreen({
 
   // ② バナー：エラー・警告・案内の順
   const banners: ReactElement[] = [];
+  const updating = update.kind === "checking" || update.kind === "downloading";
   if (bannerError?.code === "SEND_FAILED")
     banners.push(
       <Banner
@@ -328,6 +377,22 @@ export function MainScreen({
         action={{ label: "閉じる", onClick: () => setBannerError(null) }}
       />,
     );
+  if (update.kind === "failed") {
+    const retry = update.retry;
+    banners.push(
+      <Banner
+        key="update-failed"
+        tone="error"
+        title={M.updateFailedTitle}
+        body={M.updateFailedBody}
+        action={{
+          label: "再試行",
+          disabled: running,
+          onClick: () => void (retry ? installUpdate(retry) : checkUpdate()),
+        }}
+      />,
+    );
+  }
   if (!permission.granted || startError?.code === "PERMISSION_REQUIRED")
     banners.push(
       <Banner
@@ -348,6 +413,11 @@ export function MainScreen({
         tone="warning"
         title={M.newerTitle}
         body={M.newerBody}
+        action={{
+          label: "アップデートを確認",
+          disabled: updating,
+          onClick: () => void checkUpdate(),
+        }}
       />,
     );
   if (app.notice === "settingsReset" && !noticeClosed)
@@ -358,6 +428,42 @@ export function MainScreen({
         title={M.resetTitle}
         body={M.resetBody}
         action={{ label: "閉じる", onClick: () => setNoticeClosed(true) }}
+      />,
+    );
+  if (update.kind === "available") {
+    const target = { version: update.version, notes: update.notes };
+    banners.push(
+      <Banner
+        key="update"
+        tone="info"
+        title={M.updateAvailableTitle(update.version)}
+        body={update.notes.split(/\r?\n/)[0]}
+        action={{
+          label: "更新して再起動",
+          disabled: running,
+          onClick: () => void installUpdate(target),
+        }}
+      />,
+    );
+  }
+  if (update.kind === "downloading")
+    banners.push(
+      <Banner
+        key="downloading"
+        tone="info"
+        title={M.downloadingTitle}
+        body={M.downloadingBody(update.percent)}
+        progress={update.percent}
+      />,
+    );
+  if (update.kind === "latest")
+    banners.push(
+      <Banner
+        key="latest"
+        tone="info"
+        title={M.latestTitle}
+        body={M.latestBody(app.version)}
+        action={{ label: "閉じる", onClick: () => setUpdate({ kind: "none" }) }}
       />,
     );
 
@@ -728,6 +834,16 @@ export function MainScreen({
         </main>
         <footer className="foot">
           <span>LoopAct v{app.version}</span>
+          <button
+            type="button"
+            className="link"
+            disabled={updating}
+            onClick={() => void checkUpdate()}
+          >
+            {update.kind === "checking"
+              ? "確認しています…"
+              : "アップデートを確認"}
+          </button>
         </footer>
       </div>
 

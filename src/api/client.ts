@@ -1,4 +1,4 @@
-import { invoke } from "@tauri-apps/api/core";
+import { Channel, invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type {
   ActionConfig,
@@ -9,6 +9,9 @@ import type {
   PickResult,
   Preset,
   RunState,
+  UpdateAvailable,
+  UpdateCheck,
+  UpdateProgress,
 } from "./types";
 
 /** 画面から使う操作。テストでは差し替える。 */
@@ -31,6 +34,11 @@ export interface Api {
   onHotkeyStatus(f: (s: HotkeyStatus) => void): Promise<UnlistenFn>;
   onPickResult(f: (r: PickResult) => void): Promise<UnlistenFn>;
   onConfig(f: (c: ActionConfig) => void): Promise<UnlistenFn>;
+  checkUpdate(): Promise<UpdateCheck>;
+  /** 適用が終わるとアプリが再起動するため、成功時は戻らないことがある。 */
+  installUpdate(onProgress: (p: UpdateProgress) => void): Promise<void>;
+  onUpdateAvailable(f: (u: UpdateAvailable) => void): Promise<UnlistenFn>;
+  onUpdateCheckRequested(f: () => void): Promise<UnlistenFn>;
 }
 
 const on =
@@ -57,4 +65,12 @@ export const tauriApi: Api = {
   onHotkeyStatus: on<HotkeyStatus>("hotkey-status"),
   onPickResult: on<PickResult>("pick-result"),
   onConfig: on<ActionConfig>("config"),
+  checkUpdate: () => invoke("check_update"),
+  installUpdate: (onProgress) => {
+    const channel = new Channel<UpdateProgress>();
+    channel.onmessage = onProgress;
+    return invoke("install_update", { onProgress: channel });
+  },
+  onUpdateAvailable: on<UpdateAvailable>("update-available"),
+  onUpdateCheckRequested: (f) => listen("update-check-requested", () => f()),
 };

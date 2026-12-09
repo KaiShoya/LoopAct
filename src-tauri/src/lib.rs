@@ -4,6 +4,7 @@ pub mod app;
 pub mod automation;
 pub mod platform;
 pub mod settings;
+pub mod updates;
 
 #[cfg(feature = "desktop")]
 pub mod desktop;

@@ -565,3 +565,17 @@ html.picker-page,
 html.picker-page body {
   background: transparent;
 }
+
+/* FND-11 ProgressBar */
+.progress {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--info-border);
+  overflow: hidden;
+}
+.progress .fill {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--primary);
+  transition: width 0.2s;
+}

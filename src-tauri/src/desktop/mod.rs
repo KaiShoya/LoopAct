@@ -3,6 +3,7 @@ mod commands;
 mod hotkey;
 mod picker;
 mod tray;
+mod updater;
 
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
@@ -89,6 +90,7 @@ pub fn run() {
     let listener = run_state_listener(handle.clone());
     let app = tauri::Builder::default()
         .plugin(hotkey::plugin())
+        .plugin(updater::plugin())
         .invoke_handler(commands::handler())
         .setup(move |app| {
             let _ = handle.set(app.handle().clone());
@@ -107,7 +109,9 @@ pub fn run() {
                 core,
                 hotkey_status: Mutex::new(status),
             });
+            app.manage(updater::Updates::default());
             tray::create(app.handle())?;
+            updater::check_on_startup(app.handle());
             Ok(())
         })
         .on_window_event(|window, event| {

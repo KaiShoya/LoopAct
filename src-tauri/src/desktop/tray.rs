@@ -2,7 +2,7 @@
 use tauri::image::Image;
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::TrayIconBuilder;
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Emitter, Manager};
 
 use super::{show_main, toggle_from_background, Desktop};
 use crate::automation::runner::RunState;
@@ -13,6 +13,7 @@ const RUNNING_ICON: &[u8] = include_bytes!("../../icons/tray-running.png");
 
 struct TrayItems {
     toggle: MenuItem<tauri::Wry>,
+    update: MenuItem<tauri::Wry>,
 }
 
 fn accelerator(app: &AppHandle) -> String {
@@ -41,10 +42,17 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
     let acc = accelerator(app);
     let toggle = MenuItem::with_id(app, "toggle", "開始", true, Some(acc.as_str()))?;
     let open = MenuItem::with_id(app, "open", "設定を開く", true, None::<&str>)?;
+    let update = MenuItem::with_id(app, "update", "アップデートを確認", true, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", "LoopAct を終了", true, Some("CmdOrCtrl+Q"))?;
     let menu = Menu::with_items(
         app,
-        &[&toggle, &open, &PredefinedMenuItem::separator(app)?, &quit],
+        &[
+            &toggle,
+            &open,
+            &update,
+            &PredefinedMenuItem::separator(app)?,
+            &quit,
+        ],
     )?;
     TrayIconBuilder::with_id(TRAY_ID)
         .icon_templated(Image::from_bytes(IDLE_ICON)?)
@@ -54,11 +62,16 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
         .on_menu_event(|app, event| match event.id().as_ref() {
             "toggle" => toggle_from_background(app),
             "open" => show_main(app),
+            // 確認の結果はメイン画面に出す。
+            "update" => {
+                show_main(app);
+                let _ = app.emit_to("main", "update-check-requested", ());
+            }
             "quit" => app.exit(0),
             _ => {}
         })
         .build(app)?;
-    app.manage(TrayItems { toggle });
+    app.manage(TrayItems { toggle, update });
     Ok(())
 }
 
@@ -86,5 +99,16 @@ pub fn refresh_accelerator(app: &AppHandle) {
         let _ = items
             .toggle
             .set_accelerator(Some(accelerator(app).as_str()));
+    }
+}
+
+/// 更新があるときは3行目に版を出す。
+pub fn set_update(app: &AppHandle, version: Option<&str>) {
+    if let Some(items) = app.try_state::<TrayItems>() {
+        let text = match version {
+            Some(v) => format!("v{v} に更新…"),
+            None => "アップデートを確認".to_string(),
+        };
+        let _ = items.update.set_text(text);
     }
 }

@@ -212,11 +212,14 @@ export function Banner({
   title,
   body,
   action,
+  progress,
 }: {
   tone: "info" | "warning" | "error";
   title: string;
-  body: string;
-  action?: { label: string; onClick: () => void };
+  body?: string;
+  action?: { label: string; onClick: () => void; disabled?: boolean };
+  /** 0〜100。値が分からないときは null。 */
+  progress?: number | null;
 }) {
   return (
     <section
@@ -224,9 +227,29 @@ export function Banner({
       role={tone === "info" ? "status" : "alert"}
     >
       <span className="t">{title}</span>
-      <span className="b">{body}</span>
-      {action && <Button onClick={action.onClick}>{action.label}</Button>}
+      {body && <span className="b">{body}</span>}
+      {progress !== undefined && <ProgressBar value={progress} />}
+      {action && (
+        <Button disabled={action.disabled} onClick={action.onClick}>
+          {action.label}
+        </Button>
+      )}
     </section>
+  );
+}
+
+/** FND-11 ProgressBar */
+export function ProgressBar({ value }: { value: number | null }) {
+  return (
+    <div
+      className="progress"
+      role="progressbar"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={value ?? undefined}
+    >
+      <div className="fill" style={{ width: `${value ?? 30}%` }} />
+    </div>
   );
 }
 

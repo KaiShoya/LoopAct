@@ -54,3 +54,7 @@ export type PickResult = { x: number; y: number } | { cancelled: true };
 export function isAppError(e: unknown): e is AppError {
   return typeof e === "object" && e !== null && "code" in e && "message" in e;
 }
+export type UpdateCheck =
+  { available: false } | { available: true; version: string; notes: string };
+export type UpdateAvailable = { version: string; notes: string };
+export type UpdateProgress = { downloaded: number; total: number | null };

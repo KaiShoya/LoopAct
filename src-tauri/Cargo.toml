@@ -13,7 +13,7 @@ required-features = ["desktop"]
 
 [features]
 default = []
-desktop = ["dep:tauri", "dep:tauri-plugin-global-shortcut"]
+desktop = ["dep:tauri", "dep:tauri-plugin-global-shortcut", "dep:tauri-plugin-updater"]
 
 [target.'cfg(target_os = "macos")'.dependencies]
 core-graphics = { version = "0.25", features = ["highsierra"] }
@@ -38,3 +38,4 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tauri = { version = "2", optional = true, features = ["tray-icon", "image-png", "macos-private-api"] }
 tauri-plugin-global-shortcut = { version = "2", optional = true }
+tauri-plugin-updater = { version = "2", optional = true }

@@ -3,6 +3,7 @@ use serde::Serialize;
 use tauri::{AppHandle, State};
 
 use super::hotkey::{self, HotkeyStatus};
+use super::updater::{self, Progress, UpdateCheck};
 use super::{picker, tray, Desktop};
 use crate::app::Snapshot;
 use crate::automation::config::{validate_hotkey, ActionConfig, Hotkey, Issue};
@@ -132,6 +133,19 @@ fn open_permission_settings(desktop: State<Desktop>) -> Result<(), AppError> {
         .map_err(|_| AppError::new(ErrorCode::Internal, "システム設定を開けませんでした。"))
 }
 
+#[tauri::command]
+async fn check_update(app: AppHandle) -> Result<UpdateCheck, AppError> {
+    updater::check(&app).await
+}
+
+#[tauri::command]
+async fn install_update(
+    app: AppHandle,
+    on_progress: tauri::ipc::Channel<Progress>,
+) -> Result<(), AppError> {
+    updater::install(&app, on_progress).await
+}
+
 pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static {
     tauri::generate_handler![
         get_state,
@@ -148,5 +162,7 @@ pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static 
         delete_preset,
         check_permission,
         open_permission_settings,
+        check_update,
+        install_update,
     ]
 }

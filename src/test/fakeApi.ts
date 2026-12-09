@@ -7,6 +7,9 @@ import type {
   HotkeyStatus,
   PickResult,
   RunState,
+  UpdateAvailable,
+  UpdateCheck,
+  UpdateProgress,
 } from "../api/types";
 
 export function baseState(over: Partial<AppState> = {}): AppState {
@@ -38,12 +41,21 @@ type Listeners = {
   hotkey: ((s: HotkeyStatus) => void)[];
   pick: ((r: PickResult) => void)[];
   config: ((c: ActionConfig) => void)[];
+  updateAvailable: ((u: UpdateAvailable) => void)[];
+  updateCheckRequested: (() => void)[];
 };
 
 /** 状態を持つ偽のAPI。呼び出しは vi.fn で記録する。 */
 export function fakeApi(initial: AppState = baseState()) {
   const state: AppState = structuredClone(initial);
-  const ls: Listeners = { run: [], hotkey: [], pick: [], config: [] };
+  const ls: Listeners = {
+    run: [],
+    hotkey: [],
+    pick: [],
+    config: [],
+    updateAvailable: [],
+    updateCheckRequested: [],
+  };
   const sub =
     <K extends keyof Listeners>(k: K) =>
     (f: Listeners[K][number]) => {
@@ -102,10 +114,21 @@ export function fakeApi(initial: AppState = baseState()) {
     onHotkeyStatus: sub("hotkey"),
     onPickResult: sub("pick"),
     onConfig: sub("config"),
+    checkUpdate: vi.fn(async (): Promise<UpdateCheck> => ({
+      available: false,
+    })),
+    installUpdate: vi.fn(
+      async (_onProgress: (p: UpdateProgress) => void) => {},
+    ),
+    onUpdateAvailable: sub("updateAvailable"),
+    onUpdateCheckRequested: sub("updateCheckRequested"),
   } satisfies Api;
   return {
     api,
     emitRun: (s: RunState) => ls.run.forEach((f) => f(s)),
     emitHotkey: (s: HotkeyStatus) => ls.hotkey.forEach((f) => f(s)),
+    emitUpdateAvailable: (u: UpdateAvailable) =>
+      ls.updateAvailable.forEach((f) => f(u)),
+    emitUpdateCheckRequested: () => ls.updateCheckRequested.forEach((f) => f()),
   };
 }

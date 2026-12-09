@@ -8,6 +8,7 @@ import {
 } from "@testing-library/react";
 import { describe, expect, test, vi } from "vitest";
 import { baseState, fakeApi } from "../test/fakeApi";
+import { openAppSettings } from "../test/appMenu";
 import { MainScreen } from "./MainScreen";
 import { M } from "./messages";
 
@@ -172,6 +173,7 @@ describe("メイン画面", () => {
       kind: "failed",
       reason: "alreadyRegistered",
     });
+    openAppSettings();
     fireEvent.click(
       screen.getByRole("button", { name: "開始・停止のホットキー" }),
     );
@@ -290,6 +292,7 @@ describe("メイン画面", () => {
       expect(f.api.suspendHotkey).toHaveBeenLastCalledWith(false),
     );
 
+    openAppSettings();
     const hotkey = screen.getByRole("button", {
       name: "開始・停止のホットキー",
     });

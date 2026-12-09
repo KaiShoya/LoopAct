@@ -1,5 +1,12 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { openAppSettings } from "../test/appMenu";
 import { MainScreen } from "./MainScreen";
 import { fakeApi, baseState } from "../test/fakeApi";
 
@@ -24,6 +31,7 @@ describe("表示言語", () => {
       screen.getByText("Enter an interval from 10 to 86,400,000 milliseconds."),
     ).toBeTruthy();
     expect(screen.getByText("自分の設定")).toBeTruthy();
+    openAppSettings("en");
     fireEvent.click(screen.getByRole("radio", { name: "日本語" }));
     await waitFor(() => expect(api.setLanguage).toHaveBeenCalledWith("ja"));
     expect(await screen.findByText("動作")).toBeTruthy();
@@ -38,8 +46,12 @@ describe("表示言語", () => {
       baseState({ run: { kind: "running", startedAt: 0, sent: 12 } }),
     );
     render(<MainScreen api={api} now={() => 1000} />);
-    fireEvent.click(await screen.findByRole("radio", { name: "English" }));
-    const stop = await screen.findByRole("button", { name: "Stop (F6)" });
+    await screen.findByRole("button", { name: "アプリメニュー" });
+    openAppSettings();
+    fireEvent.click(screen.getByRole("radio", { name: "English" }));
+    const stop = within(
+      await screen.findByRole("dialog", { name: "App settings" }),
+    ).getByRole("button", { name: "Stop (F6)" });
     fireEvent.click(stop);
     expect(api.stopRun).toHaveBeenCalledOnce();
   });
@@ -70,8 +82,12 @@ describe("表示言語", () => {
       message: "設定を保存できませんでした。",
     });
     render(<MainScreen api={api} />);
-    fireEvent.click(await screen.findByRole("radio", { name: "English" }));
-    expect(await screen.findByText("処理を完了できませんでした")).toBeTruthy();
+    await screen.findByRole("button", { name: "アプリメニュー" });
+    openAppSettings();
+    fireEvent.click(screen.getByRole("radio", { name: "English" }));
+    expect(
+      await screen.findByText("表示言語を保存できませんでした。"),
+    ).toBeTruthy();
     expect(screen.getByText("動作")).toBeTruthy();
   });
 });

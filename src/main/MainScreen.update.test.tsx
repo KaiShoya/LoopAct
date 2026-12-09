@@ -9,6 +9,7 @@ import { describe, expect, test } from "vitest";
 import type { UpdateProgress } from "../api/types";
 import { baseState, fakeApi } from "../test/fakeApi";
 import { MainScreen } from "./MainScreen";
+import { openAppMenu } from "../test/appMenu";
 import { M } from "./messages";
 
 async function setup(state = baseState()) {
@@ -20,6 +21,11 @@ async function setup(state = baseState()) {
 
 const button = (name: string) =>
   screen.getByRole("button", { name }) as HTMLButtonElement;
+
+function checkFromAppMenu() {
+  openAppMenu();
+  fireEvent.click(button("アップデートを確認"));
+}
 
 describe("アプリ内更新", () => {
   test("手動で確認して更新があれば、版と変更点の1行目を出し、更新を始めると進捗を出す", async () => {
@@ -34,7 +40,7 @@ describe("アプリ内更新", () => {
       progress = onProgress;
       return new Promise(() => {});
     });
-    fireEvent.click(button("アップデートを確認"));
+    checkFromAppMenu();
     expect(await screen.findByText("v0.2.0 に更新できます")).toBeTruthy();
     expect(screen.getByText("連打の精度を改善")).toBeTruthy();
     expect(screen.queryByText("詳細")).toBeNull();
@@ -48,23 +54,28 @@ describe("アプリ内更新", () => {
     expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe(
       "42",
     );
+    openAppMenu();
     expect(button("アップデートを確認").disabled).toBe(true);
   });
 
   test("最新なら知らせて閉じられる", async () => {
     await setup();
-    fireEvent.click(button("アップデートを確認"));
+    checkFromAppMenu();
     expect(await screen.findByText(M.latestTitle)).toBeTruthy();
     expect(screen.getByText("LoopAct v0.1.0 は最新です。")).toBeTruthy();
     fireEvent.click(button("閉じる"));
     expect(screen.queryByText(M.latestTitle)).toBeNull();
   });
 
-  test("確認中はフッターの操作を止める", async () => {
+  test("確認中はバナーを出し、メニューからの二重実行を止める", async () => {
     const f = await setup();
     f.api.checkUpdate.mockReturnValueOnce(new Promise(() => {}));
-    fireEvent.click(button("アップデートを確認"));
-    expect(button("確認しています…").disabled).toBe(true);
+    checkFromAppMenu();
+    expect(screen.getByText("確認しています…")).toBeTruthy();
+    openAppMenu();
+    expect(button("アップデートを確認").disabled).toBe(true);
+    act(() => f.emitUpdateCheckRequested());
+    expect(f.api.checkUpdate).toHaveBeenCalledOnce();
   });
 
   test("手動確認に失敗したらエラーを出し、再試行で確認し直す", async () => {
@@ -73,7 +84,7 @@ describe("アプリ内更新", () => {
       code: "UPDATE_FAILED",
       message: "x",
     });
-    fireEvent.click(button("アップデートを確認"));
+    checkFromAppMenu();
     expect(await screen.findByText(M.updateFailedTitle)).toBeTruthy();
     expect(screen.getByText(M.updateFailedBody)).toBeTruthy();
     fireEvent.click(button("再試行"));

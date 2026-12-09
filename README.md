@@ -30,9 +30,9 @@ Closing the settings window leaves LoopAct running in the macOS menu bar or Wind
 
 Use **Save current settings** to name a preset. Apply it from the list when you want to reuse it. You can also rename or delete it there.
 
-Use **Start/stop hotkey** to change F6. LoopAct pauses the shortcut while you record a key. If the new shortcut cannot be registered, LoopAct keeps the previous setting.
+Open the **…** menu in the top right and choose **App settings**. Use **Start/stop hotkey** to change F6. LoopAct pauses the shortcut while you record a key. If the new shortcut cannot be registered, LoopAct keeps the previous setting.
 
-Under **Language**, choose **System default**, **日本語** or **English**. System default uses Japanese when your OS language is Japanese and English otherwise.
+Under **Language**, choose **System default**, **日本語** or **English**. System default uses Japanese when your OS language is Japanese and English otherwise. The installed version is shown at the bottom of App settings.
 
 ## Limits
 
@@ -43,7 +43,7 @@ Under **Language**, choose **System default**, **日本語** or **English**. Sys
 
 Repeat settings, shortcuts, presets and language preferences stay on your device. LoopAct does not log or transmit the clicks and keys it sends. [Settings file location](docs/03_spec/settings.md#保存先)
 
-LoopAct contacts GitHub to check for updates after startup. You can also choose **Check for updates** in the app or tray menu. LoopAct installs an update when you choose **Update and restart**.
+LoopAct contacts GitHub to check for updates after startup. You can also choose **Check for updates** from the **…** menu or the tray menu. LoopAct installs an update when you choose **Update and restart**.
 
 ## Run from source
 

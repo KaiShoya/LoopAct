@@ -31,6 +31,8 @@ import {
 } from "../components/ui";
 import { hotkeyLabel } from "../lib/keys";
 import { M } from "./messages";
+import { AppMenu } from "./AppMenu";
+import { AppSettingsDialog } from "./AppSettingsDialog";
 import { LocaleContext, translator, errorText } from "../lib/i18n";
 
 const SAVE_DELAY_MS = 300;
@@ -117,9 +119,17 @@ export function MainScreen({
     error: string | null;
   } | null>(null);
   const [languageSaving, setLanguageSaving] = useState(false);
+  const [languageError, setLanguageError] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const menuTrigger = useRef<HTMLButtonElement>(null);
+  const closeSettings = () => {
+    setSettingsOpen(false);
+    setRecording(null);
+  };
   const [noticeClosed, setNoticeClosed] = useState(false);
   const [tick, setTick] = useState(0);
   const [update, setUpdate] = useState<UpdateState>({ kind: "none" });
+  const updateBusy = useRef(false);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const fail = useCallback((e: unknown) => {
@@ -138,6 +148,8 @@ export function MainScreen({
 
   /** 手動の確認。失敗も画面に出す。 */
   const checkUpdate = useCallback(async () => {
+    if (updateBusy.current) return;
+    updateBusy.current = true;
     setUpdate({ kind: "checking" });
     try {
       const r = await api.checkUpdate();
@@ -148,11 +160,15 @@ export function MainScreen({
       );
     } catch {
       setUpdate({ kind: "failed", retry: null });
+    } finally {
+      updateBusy.current = false;
     }
   }, [api]);
 
   const installUpdate = useCallback(
     async (target: { version: string; notes: string }) => {
+      if (updateBusy.current) return;
+      updateBusy.current = true;
       setUpdate({ kind: "downloading", percent: 0 });
       try {
         await api.installUpdate(({ downloaded, total }) =>
@@ -164,6 +180,7 @@ export function MainScreen({
           }),
         );
       } catch {
+        updateBusy.current = false;
         setUpdate({ kind: "failed", retry: target });
       }
     },
@@ -194,7 +211,9 @@ export function MainScreen({
       }),
       api.onUpdateAvailable(({ version, notes }) =>
         setUpdate((u) =>
-          u.kind === "downloading" ? u : { kind: "available", version, notes },
+          u.kind === "checking" || u.kind === "downloading"
+            ? u
+            : { kind: "available", version, notes },
         ),
       ),
       api.onUpdateCheckRequested(() => void checkUpdate()),
@@ -441,6 +460,23 @@ export function MainScreen({
         }}
       />,
     );
+  if (!settingsOpen && app.hotkeyStatus.kind === "failed")
+    banners.push(
+      <Banner
+        key="hotkey"
+        tone="warning"
+        title={t("ホットキーを登録できませんでした")}
+        body={t("アプリ設定で別のキーを指定してください。")}
+        action={{
+          label: t("アプリ設定"),
+          onClick: () => setSettingsOpen(true),
+        }}
+      />,
+    );
+  if (update.kind === "checking")
+    banners.push(
+      <Banner key="checking" tone="info" title={t("確認しています…")} />,
+    );
   if (app.notice === "settingsReset" && !noticeClosed)
     banners.push(
       <Banner
@@ -515,7 +551,15 @@ export function MainScreen({
       <div className="win" lang={locale}>
         <header className="head">
           <h1 className="app">LoopAct</h1>
-          <StatusBadge running={running} />
+          <div className="head-actions">
+            <StatusBadge running={running} />
+            <AppMenu
+              trigger={menuTrigger}
+              updating={updating}
+              onSettings={() => setSettingsOpen(true)}
+              onCheckUpdate={() => void checkUpdate()}
+            />
+          </div>
         </header>
         <div className="scroll">
           <main className="body">
@@ -755,28 +799,6 @@ export function MainScreen({
             </fieldset>
 
             <fieldset className="card">
-              <legend className="ttl">{t("開始・停止のホットキー")}</legend>
-              <div className="line">
-                <KeyCapture
-                  label={t("開始・停止のホットキー")}
-                  value={hotkey}
-                  recording={recording === "hotkey"}
-                  error={Boolean(hotkeyError)}
-                  disabled={locked}
-                  onStart={() => setRecording("hotkey")}
-                  onCancel={() => setRecording(null)}
-                  onCapture={(key, modifiers) =>
-                    void captureHotkey(key, modifiers)
-                  }
-                />
-              </div>
-              {hotkeyError && (
-                <FieldMessage tone="error">{error(hotkeyError)}</FieldMessage>
-              )}
-              <FieldMessage tone="note">{t(M.hotkeyNote)}</FieldMessage>
-            </fieldset>
-
-            <fieldset className="card">
               <legend className="ttl">{t("プリセット")}</legend>
               {presets.length === 0 ? (
                 <span className="empty">{t(M.noPresets)}</span>
@@ -876,48 +898,7 @@ export function MainScreen({
                 </Button>
               </div>
             </fieldset>
-            <fieldset className="card">
-              <legend className="ttl">{t("表示言語")}</legend>
-              <Segmented
-                label={t("表示言語")}
-                value={app.language}
-                disabled={languageSaving}
-                items={[
-                  { value: "system", label: t("OSに合わせる") },
-                  { value: "ja", label: "日本語" },
-                  { value: "en", label: "English" },
-                ]}
-                onChange={(language) => {
-                  setLanguageSaving(true);
-                  void api
-                    .setLanguage(language)
-                    .then((languageState) =>
-                      setApp((a) => (a ? { ...a, ...languageState } : a)),
-                    )
-                    .catch(fail)
-                    .finally(() => setLanguageSaving(false));
-                }}
-              />
-              <FieldMessage tone="note">
-                {t(
-                  "OSの言語が日本語のときは日本語、それ以外は英語で表示します。",
-                )}
-              </FieldMessage>
-            </fieldset>
           </main>
-          <footer className="foot">
-            <span>LoopAct v{app.version}</span>
-            <button
-              type="button"
-              className="link"
-              disabled={updating}
-              onClick={() => void checkUpdate()}
-            >
-              {update.kind === "checking"
-                ? t("確認しています…")
-                : t("アップデートを確認")}
-            </button>
-          </footer>
         </div>
 
         <div className="bar">
@@ -958,6 +939,82 @@ export function MainScreen({
           )}
         </div>
 
+        {settingsOpen && (
+          <AppSettingsDialog
+            version={app.version}
+            trigger={menuTrigger}
+            onClose={closeSettings}
+            actions={
+              <>
+                {running && (
+                  <Button
+                    kind="danger"
+                    onClick={() => api.stopRun().catch(fail)}
+                  >
+                    {t("停止（{hotkey}）", { hotkey: hk })}
+                  </Button>
+                )}
+                <Button onClick={closeSettings}>{t("閉じる")}</Button>
+              </>
+            }
+          >
+            <fieldset className="card">
+              <legend className="ttl">{t("開始・停止のホットキー")}</legend>
+              <div className="line">
+                <KeyCapture
+                  label={t("開始・停止のホットキー")}
+                  value={hotkey}
+                  recording={recording === "hotkey"}
+                  error={Boolean(hotkeyError)}
+                  disabled={locked}
+                  onStart={() => setRecording("hotkey")}
+                  onCancel={() => setRecording(null)}
+                  onCapture={(key, modifiers) =>
+                    void captureHotkey(key, modifiers)
+                  }
+                />
+              </div>
+              {hotkeyError && (
+                <FieldMessage tone="error">{error(hotkeyError)}</FieldMessage>
+              )}
+              <FieldMessage tone="note">{t(M.hotkeyNote)}</FieldMessage>
+            </fieldset>
+            <fieldset className="card">
+              <legend className="ttl">{t("表示言語")}</legend>
+              <Segmented
+                label={t("表示言語")}
+                value={app.language}
+                disabled={languageSaving}
+                items={[
+                  { value: "system", label: t("OSに合わせる") },
+                  { value: "ja", label: "日本語" },
+                  { value: "en", label: "English" },
+                ]}
+                onChange={(language) => {
+                  setLanguageError(false);
+                  setLanguageSaving(true);
+                  void api
+                    .setLanguage(language)
+                    .then((languageState) =>
+                      setApp((a) => (a ? { ...a, ...languageState } : a)),
+                    )
+                    .catch(() => setLanguageError(true))
+                    .finally(() => setLanguageSaving(false));
+                }}
+              />
+              {languageError && (
+                <FieldMessage tone="error">
+                  {t("表示言語を保存できませんでした。")}
+                </FieldMessage>
+              )}
+              <FieldMessage tone="note">
+                {t(
+                  "OSの言語が日本語のときは日本語、それ以外は英語で表示します。",
+                )}
+              </FieldMessage>
+            </fieldset>
+          </AppSettingsDialog>
+        )}
         {dialog?.kind === "save" && (
           <Dialog
             title={t("プリセットを保存")}

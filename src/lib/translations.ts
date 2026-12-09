@@ -1,5 +1,11 @@
 // 日本語の既定文言と英語訳。利用者の入力はこの辞書に渡さない。
 export const english: Record<string, string> = {
+  アプリメニュー: "App menu",
+  アプリ設定: "App settings",
+  ホットキーを登録できませんでした: "Could not register the hotkey",
+  "アプリ設定で別のキーを指定してください。":
+    "Choose a different hotkey in App settings.",
+  "表示言語を保存できませんでした。": "Could not save the display language.",
   "開始（{hotkey}）": "Start ({hotkey})",
   "停止（{hotkey}）": "Stop ({hotkey})",
   "連打中 ・ 送信 {count}回 ・ 経過 {elapsed}":

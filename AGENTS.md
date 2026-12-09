@@ -202,7 +202,8 @@ UIからOS依存処理を直接呼ばない。
 汎用・固有・外部の採用元は`.project-skills.json`で指定し、固有設定と導入手順は[スキルの管理](docs/06_execution/skills.md)を参照する。
 - 管理用cloneを一つ共有し、プロジェクトごとのcloneや採用SHAは持たない。
 本文と外部実体の更新は、同じ管理用cloneを使う採用先へ反映される。
-- `.agents/shared-skills`は管理用cloneへのGit管理外のリンクとする。
+- 管理用cloneは固定パス`~/.local/share/bracelabs/project-skills`にregisterし、プロジェクトの`.agents/shared-skills`はその固定パスを指すGit管理外のリンクとする。
+固定パスがなければcloneを作らずに停止し、既存cloneを探して登録する。
 各CLIのスキルはその入口を経由する相対シンボリックリンクで配置する。
 - 外部スキルは管理元の`external-skills.json`に記録し、`gh skill --dir`でGit管理外の`skills/external/`へ導入する。
 ユーザー領域や他プロジェクトの移行は、対象になった段階で個別に確認する。

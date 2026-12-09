@@ -279,3 +279,10 @@ impl Clock for WinClock {
         }
     }
 }
+
+pub struct WinLocale;
+impl super::LocaleProvider for WinLocale {
+    fn locale(&self) -> Option<String> {
+        sys_locale::get_locale()
+    }
+}

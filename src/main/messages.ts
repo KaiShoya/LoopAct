@@ -28,14 +28,12 @@ export const M = {
   internalTitle: "処理を完了できませんでした",
   internalBody:
     "もう一度お試しください。続く場合はアプリを再起動してください。",
-  updateAvailableTitle: (v: string) => `v${v} に更新できます`,
+  updateAvailableTitle: "v{version} に更新できます",
   downloadingTitle: "更新をダウンロードしています",
-  downloadingBody: (percent: number | null) =>
-    percent === null
-      ? "完了すると自動で再起動します"
-      : `${percent}%（完了すると自動で再起動します）`,
+  downloadingBody: "{percent}%（完了すると自動で再起動します）",
+  downloadingUnknown: "完了すると自動で再起動します",
   updateFailedTitle: "更新できませんでした",
   updateFailedBody: "通信を確認して、もう一度お試しください。",
   latestTitle: "最新のバージョンです",
-  latestBody: (v: string) => `LoopAct v${v} は最新です。`,
+  latestBody: "LoopAct v{version} は最新です。",
 } as const;

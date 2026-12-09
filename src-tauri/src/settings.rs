@@ -10,12 +10,42 @@ use serde::{Deserialize, Serialize};
 use crate::automation::config::{ActionConfig, Hotkey};
 use crate::automation::presets::Preset;
 
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Language {
+    #[default]
+    System,
+    Ja,
+    En,
+}
+
+impl Language {
+    pub fn resolve(self, system: Option<&str>) -> &'static str {
+        match self {
+            Self::Ja => "ja",
+            Self::En => "en",
+            Self::System
+                if system.is_some_and(|s| {
+                    s.split(['-', '_'])
+                        .next()
+                        .is_some_and(|s| s.eq_ignore_ascii_case("ja"))
+                }) =>
+            {
+                "ja"
+            }
+            Self::System => "en",
+        }
+    }
+}
+
 pub const SCHEMA_VERSION: u32 = 1;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Settings {
     pub schema_version: u32,
+    #[serde(default)]
+    pub language: Language,
     pub config: ActionConfig,
     pub hotkey: Hotkey,
     pub presets: Vec<Preset>,
@@ -25,6 +55,7 @@ impl Default for Settings {
     fn default() -> Self {
         Self {
             schema_version: SCHEMA_VERSION,
+            language: Language::System,
             config: ActionConfig::default(),
             hotkey: Hotkey::default(),
             presets: vec![],
@@ -151,6 +182,39 @@ mod tests {
         fn drop(&mut self) {
             let _ = fs::remove_dir_all(&self.0);
         }
+    }
+
+    #[test]
+    fn 言語の解決は日本語以外を英語にする() {
+        for tag in [Some("ja"), Some("ja-JP"), Some("JA_jp")] {
+            assert_eq!(Language::System.resolve(tag), "ja");
+        }
+        for tag in [None, Some("en-US"), Some("zh-CN"), Some("javanese")] {
+            assert_eq!(Language::System.resolve(tag), "en");
+        }
+        assert_eq!(Language::Ja.resolve(None), "ja");
+        assert_eq!(Language::En.resolve(Some("ja")), "en");
+    }
+
+    #[test]
+    fn 既存設定は言語なしでも読み込める() {
+        let dir = TempDir::new("old-language");
+        let mut value = serde_json::to_value(Settings::default()).unwrap();
+        value.as_object_mut().unwrap().remove("language");
+        fs::write(dir.file(), value.to_string()).unwrap();
+        let (_, s, notice) = SettingsStore::load(dir.file());
+        assert_eq!(s.language, Language::System);
+        assert_eq!(notice, None);
+    }
+
+    #[test]
+    fn 言語の保存復元と不正値の拒否() {
+        let dir = TempDir::new("language");
+        let (store, mut s, _) = SettingsStore::load(dir.file());
+        s.language = Language::En;
+        store.save(&s).unwrap();
+        assert_eq!(SettingsStore::load(dir.file()).1.language, Language::En);
+        assert!(serde_json::from_str::<Language>("\"fr\"").is_err());
     }
 
     #[test]

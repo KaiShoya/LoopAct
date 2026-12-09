@@ -1,6 +1,8 @@
 import { Channel, invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type {
+  Language,
+  LanguageState,
   ActionConfig,
   AppState,
   Hotkey,
@@ -17,6 +19,7 @@ import type {
 /** 画面から使う操作。テストでは差し替える。 */
 export interface Api {
   getState(): Promise<AppState>;
+  setLanguage(language: Language): Promise<LanguageState>;
   saveConfig(config: ActionConfig): Promise<{ issues: Issue[] }>;
   setHotkey(hotkey: Hotkey): Promise<HotkeyStatus>;
   /** キーの記録中にホットキーを一時的に外す・登録し直す。 */
@@ -50,6 +53,7 @@ const on =
 
 export const tauriApi: Api = {
   getState: () => invoke("get_state"),
+  setLanguage: (language) => invoke("set_language", { language }),
   saveConfig: (config) => invoke("save_config", { config }),
   setHotkey: (hotkey) => invoke("set_hotkey", { hotkey }),
   suspendHotkey: (suspended) => invoke("suspend_hotkey", { suspended }),

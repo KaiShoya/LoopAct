@@ -58,3 +58,17 @@ GitHub Issue（#1〜#3）で管理する。
 | 配布用の証明書を作成する | `~/.config/loopact/macos-signing/` に作成（ファイルは所有者だけが読める）。公開証明書を `src-tauri/macos-signing.pem` に置いた |
 | `npm run desktop:dev` で起動し、10秒後の自動確認 | 起動は正常。Releaseがまだないため確認は失敗し、画面には何も出なかった（仕様どおり） |
 | 配布用ビルド（`npm run desktop:release`）と、旧版からの更新 | 未確認。最初のタグでGitHub Actionsを動かして確認する |
+
+## 多言語化の確認（2026-12-10）
+
+| 内容・手順 | 結果 |
+| --- | --- |
+| 設計原本を開き直し、`npm run design:check`で対応を確認 | 部品11件・画面6件が成功。MAIN-01・03のPNGを開き、言語カードの折り返しと配置を確認 |
+| `npm test` | 37件成功。英語の初期表示、日本語への変更、表示中の検証エラー、保存失敗、連打中の停止操作、キー記録、ダイアログ、英語の座標指定を含む |
+| `cargo test --manifest-path src-tauri/Cargo.toml` | 54件成功。OS言語の解決、言語なしの旧設定、保存・復元、不正値、保存失敗を含む |
+| `npm run build` | 型検査と画面ビルドが成功 |
+| macOSの`cargo clippy --all-targets --features desktop -- -D warnings` | 成功 |
+| Windowsの`cargo check --target x86_64-pc-windows-msvc` | 中核とOS実装のコンパイル成功。desktop featureを含むWindowsの検証は未実施 |
+| 仮APIでメイン画面をOrcaブラウザーに表示し、400×760で英語の権限バナー・言語カード・プリセット名の行内編集を確認 | 成功。入力欄がボタンを押し出す問題を修正後、カード内に収まることを画像で確認。横方向のはみ出しなし。英語表示に残る日本語は言語選択の「日本語」のみ |
+| 仮APIで日本語と英語を切り替える | 表示と編集中のプリセット名を維持。実際の入力送信は行っていない |
+| ネイティブのトレイ、OS言語変更後の再起動、Windows実機の表示 | 未確認。各OSで起動し、言語変更直後のトレイ文言と次回起動時の復元を確認する |

@@ -8,7 +8,7 @@ test("通常はメイン画面を出す", async () => {
   expect(await screen.findByRole("heading", { name: "LoopAct" })).toBeTruthy();
 });
 
-test("#picker では座標指定を出す", () => {
+test("#picker では座標指定を出す", async () => {
   render(<App api={fakeApi().api} route="#picker" windowLabel="picker-1" />);
-  expect(screen.getByRole("application", { name: "座標指定" })).toBeTruthy();
+  expect(await screen.findByRole("application", { name: "座標指定" })).toBeTruthy();
 });

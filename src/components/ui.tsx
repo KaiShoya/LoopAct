@@ -1,6 +1,7 @@
 // 共通部品（design/foundations/catalog.json の FND-01〜08）。
 import { useEffect, useRef, type ReactNode } from "react";
 import type { Modifier } from "../api/types";
+import { useTranslation } from "../lib/i18n";
 import { capture, comboLabel } from "../lib/keys";
 
 type ButtonProps = {
@@ -165,6 +166,7 @@ export function KeyCapture({
   onCapture: (key: string, modifiers: Modifier[]) => void;
   onCancel: () => void;
 }) {
+  const t = useTranslation();
   const ref = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (recording) ref.current?.focus();
@@ -189,19 +191,19 @@ export function KeyCapture({
     >
       <span className="v">
         {recording
-          ? "キーを押してください"
+          ? t("キーを押してください")
           : value
             ? comboLabel(value.key, value.modifiers)
-            : "未設定"}
+            : t("未設定")}
       </span>
       <span className="h">
         {recording
-          ? "Escで取り消し"
+          ? t("Escで取り消し")
           : disabled
             ? ""
             : value
-              ? "変更"
-              : "クリックして指定"}
+              ? t("変更")
+              : t("クリックして指定")}
       </span>
     </button>
   );
@@ -254,9 +256,10 @@ export function ProgressBar({ value }: { value: number | null }) {
 }
 
 export function StatusBadge({ running }: { running: boolean }) {
+  const t = useTranslation();
   return (
     <span className={`badge${running ? " running" : ""}`}>
-      {running ? "連打中" : "停止中"}
+      {running ? t("連打中") : t("停止中")}
     </span>
   );
 }

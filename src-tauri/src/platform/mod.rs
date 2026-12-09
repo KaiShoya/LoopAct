@@ -54,8 +54,13 @@ pub trait Clock: Send + Sync {
     fn wait_until(&self, deadline: Duration, stop: &StopSignal) -> WaitResult;
 }
 
+pub trait LocaleProvider: Send + Sync {
+    fn locale(&self) -> Option<String>;
+}
+
 /// ビルド対象OSの実装一式。
 pub struct Native {
+    pub locale: Box<dyn LocaleProvider>,
     pub sender: Box<dyn InputSender>,
     pub permission: Box<dyn PermissionChecker>,
     pub screens: Box<dyn ScreenSpace>,
@@ -65,6 +70,7 @@ pub struct Native {
 #[cfg(target_os = "macos")]
 pub fn native() -> Native {
     Native {
+        locale: Box::new(macos::MacLocale),
         sender: Box::new(macos::MacSender::new()),
         permission: Box::new(macos::MacPermission),
         screens: Box::new(macos::MacScreens),
@@ -75,6 +81,7 @@ pub fn native() -> Native {
 #[cfg(target_os = "windows")]
 pub fn native() -> Native {
     Native {
+        locale: Box::new(windows::WinLocale),
         sender: Box::new(windows::WinSender::new()),
         permission: Box::new(windows::WinPermission),
         screens: Box::new(windows::WinScreens),

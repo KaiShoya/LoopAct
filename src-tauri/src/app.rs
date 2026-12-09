@@ -11,7 +11,7 @@ use crate::automation::error::{AppError, ErrorCode};
 use crate::automation::presets::{self, Preset};
 use crate::automation::runner::{prepare, RunState, Runner};
 use crate::platform::{Clock, InputSender, PermissionChecker, ScreenSpace};
-use crate::settings::{LoadNotice, Settings, SettingsStore};
+use crate::settings::{Language, LoadNotice, Settings, SettingsStore};
 
 pub mod messages {
     pub const SAVE_FAILED: &str = "設定を保存できませんでした。";
@@ -29,6 +29,7 @@ pub enum StartupNotice {
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Snapshot {
+    pub language: Language,
     pub config: ActionConfig,
     pub issues: Vec<Issue>,
     pub hotkey: Hotkey,
@@ -84,6 +85,7 @@ impl AppCore {
     pub fn snapshot(&self) -> Snapshot {
         let s = self.settings.lock().unwrap();
         Snapshot {
+            language: s.language,
             issues: validate(&s.config, &s.hotkey),
             config: s.config.clone(),
             hotkey: s.hotkey.clone(),
@@ -98,6 +100,17 @@ impl AppCore {
 
     pub fn run_state(&self) -> RunState {
         self.runner.state()
+    }
+
+    pub fn language(&self) -> Language {
+        self.settings.lock().unwrap().language
+    }
+
+    pub fn set_language(&self, language: Language) -> Result<(), AppError> {
+        self.update(|s| {
+            s.language = language;
+            Ok(())
+        })
     }
 
     pub fn hotkey(&self) -> Hotkey {
@@ -394,6 +407,16 @@ mod tests {
     }
 
     #[test]
+    fn 言語を保存して実行設定とプリセットを保つ() {
+        let e = env(true);
+        e.core.save_preset("自分の設定").unwrap();
+        e.core.set_language(Language::En).unwrap();
+        assert_eq!(reload(&e).language, Language::En);
+        assert_eq!(e.core.snapshot().presets[0].name, "自分の設定");
+        assert_eq!(e.core.snapshot().config, ActionConfig::default());
+    }
+
+    #[test]
     fn 保存に失敗したら変更しない() {
         let e = env(true);
         std::fs::create_dir_all(e.dir.join("settings.json")).unwrap(); // 置き換え先がディレクトリ
@@ -402,5 +425,7 @@ mod tests {
             messages::SAVE_FAILED
         );
         assert!(e.core.snapshot().presets.is_empty());
+        assert!(e.core.set_language(Language::En).is_err());
+        assert_eq!(e.core.snapshot().language, Language::System);
     }
 }

@@ -23,6 +23,7 @@ const PROGRESS_INTERVAL: Duration = Duration::from_millis(250);
 
 pub struct Desktop {
     pub core: AppCore,
+    pub system_locale: Option<String>,
     pub hotkey_status: Mutex<HotkeyStatus>,
     /// キーの記録中で、ホットキーの登録を外しているか。
     pub hotkey_suspended: Mutex<bool>,
@@ -99,6 +100,7 @@ pub fn run() {
             let dir = app.path().app_config_dir()?;
             let (store, settings, notice) = SettingsStore::load(dir.join("settings.json"));
             let native = platform::native();
+            let system_locale = native.locale.locale();
             let parts = Parts {
                 sender: native.sender,
                 permission: native.permission,
@@ -109,6 +111,7 @@ pub fn run() {
             let status = hotkey::register(app.handle(), None, &core.hotkey());
             app.manage(Desktop {
                 core,
+                system_locale,
                 hotkey_status: Mutex::new(status),
                 hotkey_suspended: Mutex::new(false),
             });

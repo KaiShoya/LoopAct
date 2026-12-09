@@ -579,3 +579,22 @@ html.picker-page body {
   background: var(--primary);
   transition: width 0.2s;
 }
+
+/* 翻訳で操作名が長くなっても、行内編集をカード内に収める。 */
+.row .edit {
+  flex: 1;
+  min-width: 0;
+}
+.row .edit .field {
+  width: 100%;
+}
+.key,
+.field {
+  max-width: 100%;
+}
+.key {
+  min-height: 36px;
+  height: auto;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}

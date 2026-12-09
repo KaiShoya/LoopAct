@@ -38,7 +38,10 @@ export type RunState =
   | { kind: "running"; startedAt: number; sent: number }
   | { kind: "picking" };
 export type StartupNotice = "settingsReset" | "newerSettings";
-export type AppState = {
+export type Language = "system" | "ja" | "en";
+export type Locale = "ja" | "en";
+export type LanguageState = { language: Language; locale: Locale };
+export type AppState = LanguageState & {
   config: ActionConfig;
   issues: Issue[];
   hotkey: Hotkey;

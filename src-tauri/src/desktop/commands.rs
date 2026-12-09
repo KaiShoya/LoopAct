@@ -10,6 +10,7 @@ use crate::automation::config::{validate_hotkey, ActionConfig, Hotkey, Issue};
 use crate::automation::error::{AppError, ErrorCode};
 use crate::automation::presets::Preset;
 use crate::automation::runner::RunState;
+use crate::settings::Language;
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -18,6 +19,7 @@ pub struct AppState {
     snapshot: Snapshot,
     hotkey_status: HotkeyStatus,
     version: String,
+    locale: String,
 }
 
 #[derive(Serialize)]
@@ -32,11 +34,37 @@ pub struct Permission {
 
 #[tauri::command]
 fn get_state(app: AppHandle, desktop: State<Desktop>) -> AppState {
+    let snapshot = desktop.core.snapshot();
     AppState {
-        snapshot: desktop.core.snapshot(),
+        locale: snapshot
+            .language
+            .resolve(desktop.system_locale.as_deref())
+            .into(),
+        snapshot,
         hotkey_status: desktop.hotkey_status.lock().unwrap().clone(),
         version: app.package_info().version.to_string(),
     }
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct LanguageState {
+    language: Language,
+    locale: String,
+}
+
+#[tauri::command]
+fn set_language(
+    app: AppHandle,
+    desktop: State<Desktop>,
+    language: Language,
+) -> Result<LanguageState, AppError> {
+    desktop.core.set_language(language)?;
+    tray::refresh_language(&app);
+    Ok(LanguageState {
+        language,
+        locale: language.resolve(desktop.system_locale.as_deref()).into(),
+    })
 }
 
 #[tauri::command]
@@ -156,6 +184,7 @@ async fn install_update(
 pub fn handler() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static {
     tauri::generate_handler![
         get_state,
+        set_language,
         save_config,
         set_hotkey,
         suspend_hotkey,

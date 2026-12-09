@@ -35,7 +35,18 @@ pub fn begin(app: &AppHandle) -> Result<(), AppError> {
             format!("{LABEL_PREFIX}{i}"),
             WebviewUrl::App("index.html#picker".into()),
         )
-        .title("LoopAct 座標指定")
+        .title(
+            if desktop
+                .core
+                .language()
+                .resolve(desktop.system_locale.as_deref())
+                == "ja"
+            {
+                "LoopAct 座標指定"
+            } else {
+                "LoopAct — Pick a position"
+            },
+        )
         .transparent(true)
         .decorations(false)
         .shadow(false)

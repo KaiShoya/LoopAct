@@ -13,6 +13,9 @@ const RUNNING_ICON: &[u8] = include_bytes!("../../icons/tray-running.png");
 
 struct TrayItems {
     toggle: MenuItem<tauri::Wry>,
+    open: MenuItem<tauri::Wry>,
+    quit: MenuItem<tauri::Wry>,
+    version: std::sync::Mutex<Option<String>>,
     update: MenuItem<tauri::Wry>,
 }
 
@@ -36,6 +39,11 @@ fn accelerator(app: &AppHandle) -> String {
         .to_string();
     parts.push(&key);
     parts.join("+")
+}
+
+fn english(app: &AppHandle) -> bool {
+    let d = app.state::<Desktop>();
+    d.core.language().resolve(d.system_locale.as_deref()) == "en"
 }
 
 pub fn create(app: &AppHandle) -> tauri::Result<()> {
@@ -71,7 +79,14 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
             _ => {}
         })
         .build(app)?;
-    app.manage(TrayItems { toggle, update });
+    app.manage(TrayItems {
+        toggle,
+        update,
+        open,
+        quit,
+        version: std::sync::Mutex::new(None),
+    });
+    refresh_language(app);
     Ok(())
 }
 
@@ -82,14 +97,21 @@ pub fn update(app: &AppHandle, state: &RunState) {
         if let Ok(icon) = Image::from_bytes(if running { RUNNING_ICON } else { IDLE_ICON }) {
             let _ = tray.set_icon_templated(Some(icon));
         }
-        let _ = tray.set_tooltip(Some(if running {
-            "LoopAct（連打中）"
-        } else {
-            "LoopAct（停止中）"
-        }));
+        let text = match (english(app), running) {
+            (true, true) => "LoopAct (Running)",
+            (true, false) => "LoopAct (Stopped)",
+            (false, true) => "LoopAct（連打中）",
+            (false, false) => "LoopAct（停止中）",
+        };
+        let _ = tray.set_tooltip(Some(text));
     }
     if let Some(items) = app.try_state::<TrayItems>() {
-        let _ = items.toggle.set_text(if running { "停止" } else { "開始" });
+        let _ = items.toggle.set_text(match (english(app), running) {
+            (true, true) => "Stop",
+            (true, false) => "Start",
+            (false, true) => "停止",
+            (false, false) => "開始",
+        });
     }
 }
 
@@ -105,10 +127,32 @@ pub fn refresh_accelerator(app: &AppHandle) {
 /// 更新があるときは3行目に版を出す。
 pub fn set_update(app: &AppHandle, version: Option<&str>) {
     if let Some(items) = app.try_state::<TrayItems>() {
-        let text = match version {
-            Some(v) => format!("v{v} に更新…"),
-            None => "アップデートを確認".to_string(),
+        *items.version.lock().unwrap() = version.map(str::to_owned);
+        let text = match (english(app), version) {
+            (true, Some(v)) => format!("Update to v{v}…"),
+            (false, Some(v)) => format!("v{v} に更新…"),
+            (true, None) => "Check for updates".into(),
+            (false, None) => "アップデートを確認".into(),
         };
         let _ = items.update.set_text(text);
     }
+}
+
+pub fn refresh_language(app: &AppHandle) {
+    if let Some(items) = app.try_state::<TrayItems>() {
+        let en = english(app);
+        let _ = items.open.set_text(if en {
+            "Open settings"
+        } else {
+            "設定を開く"
+        });
+        let _ = items.quit.set_text(if en {
+            "Quit LoopAct"
+        } else {
+            "LoopAct を終了"
+        });
+        let version = items.version.lock().unwrap().clone();
+        set_update(app, version.as_deref());
+    }
+    update(app, &app.state::<Desktop>().core.run_state());
 }

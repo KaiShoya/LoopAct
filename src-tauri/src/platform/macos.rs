@@ -171,3 +171,10 @@ impl ScreenSpace for MacScreens {
         super::points_from_window(window, scale, client)
     }
 }
+
+pub struct MacLocale;
+impl super::LocaleProvider for MacLocale {
+    fn locale(&self) -> Option<String> {
+        sys_locale::get_locale()
+    }
+}

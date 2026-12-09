@@ -1,6 +1,8 @@
 import { vi } from "vitest";
 import type { Api } from "../api/client";
 import type {
+  Language,
+  LanguageState,
   ActionConfig,
   AppState,
   Hotkey,
@@ -14,6 +16,8 @@ import type {
 
 export function baseState(over: Partial<AppState> = {}): AppState {
   return {
+    language: "system",
+    locale: "ja",
     config: {
       action: {
         kind: "click",
@@ -65,6 +69,11 @@ export function fakeApi(initial: AppState = baseState()) {
   const copy = <T>(v: T): T => structuredClone(v);
   const api = {
     getState: vi.fn(async () => copy(state)),
+    setLanguage: vi.fn(async (language: Language): Promise<LanguageState> => {
+      state.language = language;
+      state.locale = language === "en" ? "en" : "ja";
+      return { language, locale: state.locale };
+    }),
     saveConfig: vi.fn(async (config: ActionConfig) => {
       state.config = copy(config);
       return { issues: copy(state.issues) };

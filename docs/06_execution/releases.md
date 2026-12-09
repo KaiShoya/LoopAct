@@ -66,7 +66,14 @@ Windowsのインストーラーも未署名のため、SmartScreenの警告が�
 
 ## CI
 
-mainへのpushとPRで、macOSとWindowsの2ジョブを実行する。
-型検査・画面のテスト・配布スクリプトのテスト・ビルド・Rustのテスト・desktopを含むClippyを行う。
-`docs/**` とMarkdownだけの変更では実行しない。
-Rust依存の取得だけを最大4回再試行し、テストやClippyの失敗は再試行しない。
+| きっかけ | 動くジョブ |
+| --- | --- |
+| mainへのpush・PR | ubuntuの軽いジョブ（型検査・画面のテスト・配布スクリプトのテスト・ビルド・OSに依存しないRustのテスト） |
+| 手動実行 | 上に加えて、WindowsでRustのテストとdesktopを含むClippy |
+| タグのpush | リリース用ワークフロー（macOSとWindowsでテスト・Clippy・配布用ビルド） |
+
+- `docs/**` とMarkdownだけの変更では実行しない。
+- macOSのテストとClippyは開発中に手元で毎回行う。
+macOSの実行環境は空き待ちが長いため、CIでは動かさない。
+- Windows向けのdesktopビルドは手元のMacでは確かめられないため、Windows専用のコードを触ったときとリリース前に手動実行する。
+- Rust依存の取得だけを最大4回再試行し、テストやClippyの失敗は再試行しない。

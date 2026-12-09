@@ -13,7 +13,9 @@
     "desktop:build:windows": "node scripts/desktop.mjs build --features desktop --bundles nsis",
     "design:cli": "node scripts/design/cli.mjs",
     "design:export": "node scripts/design/export.mjs",
-    "design:check": "node scripts/design/check.mjs"
+    "design:check": "node scripts/design/check.mjs",
+    "test:release": "node --test tests/release/*.test.mjs",
+    "desktop:release": "node scripts/build-release.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.11.0",

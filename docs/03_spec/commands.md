@@ -68,7 +68,7 @@ type AppState = {
 type Issue = { field: string; message: string };
 type Hotkey = { key: KeyCode; modifiers: Modifier[] };
 type HotkeyStatus =
-  | { kind: "registered"; conflicts: string[] } // conflictsはOS標準ショートカットの名前
+  | { kind: "registered" }
   | { kind: "failed"; reason: "alreadyRegistered" | "other" };
 type Preset = { id: string; name: string; config: ActionConfig };
 type RunState =

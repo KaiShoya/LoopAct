@@ -19,7 +19,6 @@ tags: [platform]
 | --- | --- | --- | --- |
 | `InputSender` | クリック・キー入力の送信 | マウス: CGEvent、キー: enigo | マウス: SendInput、キー: enigo |
 | `PermissionChecker` | 入力送信の権限確認と設定画面を開く | アクセシビリティ | 常に許可済み |
-| `ShortcutConflicts` | ホットキーの重複を調べる | OSのショートカット設定を読む | 登録結果で判定する |
 | `ScreenSpace` | 座標指定オーバーレイの位置を画面座標へ変換する | ポイント | 物理ピクセル |
 | `Clock` | 現在時刻と、指定時刻までの待機（停止で中断できる） | 標準のスレッド待機 | 高分解能タイマー |
 
@@ -67,14 +66,11 @@ tags: [platform]
 
 ## ホットキーの重複
 
-| OS | 検知できるもの | 方法 |
-| --- | --- | --- |
-| Windows | 他のアプリが `RegisterHotKey` で登録済みのキー | 登録時の `AlreadyRegistered` |
-| macOS | OS標準のショートカット（有効なもの） | `com.apple.symbolichotkeys` の `AppleSymbolicHotKeys` を読む |
-
-- 検知できない重複（キー入力の監視で動くアプリ、各アプリ内のショートカット）があることを、ホットキー設定欄の注記で示す。
-- Windowsの `AlreadyRegistered` は登録できていないため、ホットキーが効かない状態として扱う（[コマンド](commands.md) の `hotkeyStatus`）。
-- macOSで重複を検知しても登録はできるため、案内だけを示す。
+- 重複は、ホットキーの登録結果だけで判定する。登録に失敗したら、ホットキーが効かない状態として扱う（[コマンド](commands.md) の `hotkeyStatus`）。
+  - Windows: 他のアプリが `RegisterHotKey` で登録済みなら `AlreadyRegistered` になる。
+  - macOS: `RegisterEventHotKey` の失敗はすべて `other` として扱う。
+- macOSの標準ショートカットとの重複は検知しない。`com.apple.symbolichotkeys` には利用者が変更した項目しか保存されず、既定のショートカットを知るには既定値の表をアプリで持つ必要があるため（S2、2026-12-09）。
+- 検知できない重複（macOSの標準ショートカット、キー入力の監視で動くアプリ、各アプリ内のショートカット）があることを、ホットキー設定欄の注記で示す。
 
 ## タイマー
 
@@ -86,7 +82,6 @@ tags: [platform]
 [検証計画](../06_execution/verification.md) で実機確認する。複数ディスプレイとWindowsのタイマー精度（S1・S3・S4）は先送りした。
 
 - macOSで、スケールの異なる複数ディスプレイの座標変換。
-- macOSの `com.apple.symbolichotkeys` の読み取り可否と形式。
 - Windowsの高分解能タイマーでの許容誤差。
 
 ## 関連画面・資料

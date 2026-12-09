@@ -9,10 +9,11 @@ use windows::Win32::System::Threading::{
     CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, INFINITE, TIMER_ALL_ACCESS,
 };
 use windows::Win32::UI::Input::KeyboardAndMouse::{
-    SendInput, INPUT, INPUT_0, INPUT_MOUSE, MOUSEEVENTF_ABSOLUTE, MOUSEEVENTF_LEFTDOWN,
-    MOUSEEVENTF_LEFTUP, MOUSEEVENTF_MIDDLEDOWN, MOUSEEVENTF_MIDDLEUP, MOUSEEVENTF_MOVE,
-    MOUSEEVENTF_RIGHTDOWN, MOUSEEVENTF_RIGHTUP, MOUSEEVENTF_VIRTUALDESK, MOUSEINPUT,
-    MOUSE_EVENT_FLAGS,
+    SendInput, INPUT, INPUT_0, INPUT_KEYBOARD, INPUT_MOUSE, KEYBDINPUT, KEYBD_EVENT_FLAGS,
+    KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP, KEYEVENTF_SCANCODE, MOUSEEVENTF_ABSOLUTE,
+    MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_LEFTUP, MOUSEEVENTF_MIDDLEDOWN, MOUSEEVENTF_MIDDLEUP,
+    MOUSEEVENTF_MOVE, MOUSEEVENTF_RIGHTDOWN, MOUSEEVENTF_RIGHTUP, MOUSEEVENTF_VIRTUALDESK,
+    MOUSEINPUT, MOUSE_EVENT_FLAGS, VIRTUAL_KEY,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     GetSystemMetrics, SM_CXVIRTUALSCREEN, SM_CYVIRTUALSCREEN, SM_XVIRTUALSCREEN, SM_YVIRTUALSCREEN,
@@ -26,6 +27,33 @@ use crate::automation::signal::StopSignal;
 
 fn err(what: &str) -> SendError {
     SendError(format!("Windows: {what}"))
+}
+
+fn keyboard(scan: u16, flags: KEYBD_EVENT_FLAGS) -> INPUT {
+    INPUT {
+        r#type: INPUT_KEYBOARD,
+        Anonymous: INPUT_0 {
+            ki: KEYBDINPUT {
+                wVk: VIRTUAL_KEY(0),
+                wScan: scan,
+                dwFlags: flags,
+                time: 0,
+                dwExtraInfo: 0,
+            },
+        },
+    }
+}
+
+/// 拡張キーの印を付けたスキャンコードで、押して離す。
+fn extended_scan(scan: u16) -> Result<(), SendError> {
+    let down = KEYEVENTF_SCANCODE | KEYEVENTF_EXTENDEDKEY;
+    let inputs = [keyboard(scan, down), keyboard(scan, down | KEYEVENTF_KEYUP)];
+    let sent = unsafe { SendInput(&inputs, std::mem::size_of::<INPUT>() as i32) };
+    if sent as usize == inputs.len() {
+        Ok(())
+    } else {
+        Err(err("SendInputが一部しか送れない"))
+    }
 }
 
 fn mouse(flags: MOUSE_EVENT_FLAGS, dx: i32, dy: i32) -> INPUT {
@@ -120,10 +148,13 @@ impl WinSender {
         }
         if result.is_ok() {
             let sent = match target {
-                WinKey::Scan(scan) => enigo.raw(scan, Direction::Click),
-                WinKey::Vk(vk) => enigo.key(Key::Other(u32::from(vk)), Direction::Click),
+                WinKey::Scan(scan) => enigo.raw(scan, Direction::Click).is_ok(),
+                WinKey::Vk(vk) => enigo
+                    .key(Key::Other(u32::from(vk)), Direction::Click)
+                    .is_ok(),
+                WinKey::ExtendedScan(scan) => extended_scan(scan).is_ok(),
             };
-            if sent.is_err() {
+            if !sent {
                 result = Err(err("キーを送れない"));
             }
         }

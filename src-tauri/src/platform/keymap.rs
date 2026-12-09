@@ -8,6 +8,8 @@ pub enum WinKey {
     Scan(u16),
     /// 拡張キー（矢印・Home など）の仮想キーコード。配列に依存しない。
     Vk(u16),
+    /// 仮想キーコードでは区別できない拡張キー（テンキーのEnter）のスキャンコード。
+    ExtendedScan(u16),
 }
 
 const LETTERS_MAC: [u16; 26] = [
@@ -65,7 +67,7 @@ const NAMED: &[(&str, u16, WinKey)] = &[
     ("NumpadDivide", 0x4B, WinKey::Vk(0x6F)),
     ("NumpadDecimal", 0x41, WinKey::Scan(0x53)),
     // 拡張キーのテンキーEnterはVK_RETURNになり、本体のEnterと区別されない。
-    ("NumpadEnter", 0x4C, WinKey::Vk(0x0D)),
+    ("NumpadEnter", 0x4C, WinKey::ExtendedScan(0x1C)),
 ];
 
 fn indexed(code: &str, prefix: &str, len: usize) -> Option<usize> {
@@ -146,5 +148,13 @@ mod tests {
         assert_eq!(win_key("ArrowUp"), Some(WinKey::Vk(0x26)));
         assert_eq!(mac_keycode("ShiftLeft"), None);
         assert_eq!(win_key("F21"), None);
+    }
+
+    #[test]
+    fn テンキーのenterは本体のenterと区別して送る() {
+        assert_eq!(win_key("Enter"), Some(WinKey::Scan(0x1C)));
+        assert_eq!(win_key("NumpadEnter"), Some(WinKey::ExtendedScan(0x1C)));
+        assert_eq!(mac_keycode("Enter"), Some(0x24));
+        assert_eq!(mac_keycode("NumpadEnter"), Some(0x4C));
     }
 }

@@ -24,6 +24,7 @@ const PROGRESS_INTERVAL: Duration = Duration::from_millis(250);
 pub struct Desktop {
     pub core: AppCore,
     pub system_locale: Option<String>,
+    pub picker_setup: Mutex<()>,
     pub hotkey_status: Mutex<HotkeyStatus>,
     /// キーの記録中で、ホットキーの登録を外しているか。
     pub hotkey_suspended: Mutex<bool>,
@@ -112,6 +113,7 @@ pub fn run() {
             app.manage(Desktop {
                 core,
                 system_locale,
+                picker_setup: Mutex::new(()),
                 hotkey_status: Mutex::new(status),
                 hotkey_suspended: Mutex::new(false),
             });
@@ -126,6 +128,9 @@ pub fn run() {
                 if window.label() == "main" {
                     api.prevent_close();
                     let _ = window.hide();
+                } else if picker::is_picker(window.label()) {
+                    api.prevent_close();
+                    picker::cancel(window.app_handle());
                 }
             }
         })

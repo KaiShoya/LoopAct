@@ -57,6 +57,60 @@ describe("メイン画面", () => {
     }
   });
 
+  test("間隔を10msへ変えてすぐ開始しても保存を待つ", async () => {
+    const { api } = await setup();
+    let finishSave!: () => void;
+    api.saveConfig.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finishSave = () => resolve({ issues: [] });
+        }),
+    );
+    fireEvent.change(screen.getByLabelText("間隔（ミリ秒）"), {
+      target: { value: "10" },
+    });
+    fireEvent.click(startButton());
+    await waitFor(() =>
+      expect(api.saveConfig).toHaveBeenCalledWith(
+        expect.objectContaining({ intervalMs: 10 }),
+      ),
+    );
+    expect(api.toggleRun).not.toHaveBeenCalled();
+    await act(async () => finishSave());
+    expect(api.toggleRun).toHaveBeenCalledOnce();
+  });
+
+  test("間隔の保存に失敗したら古い値で開始せず、再度開始すると保存をやり直す", async () => {
+    const { api } = await setup();
+    api.saveConfig.mockRejectedValueOnce(new Error("save failed"));
+    fireEvent.change(screen.getByLabelText("間隔（ミリ秒）"), {
+      target: { value: "10" },
+    });
+    fireEvent.click(startButton());
+    expect(await screen.findByText(M.internalTitle)).toBeTruthy();
+    expect(api.toggleRun).not.toHaveBeenCalled();
+    fireEvent.click(startButton());
+    await waitFor(() => expect(api.toggleRun).toHaveBeenCalledOnce());
+    expect(api.saveConfig).toHaveBeenCalledTimes(2);
+    expect(api.saveConfig).toHaveBeenLastCalledWith(
+      expect.objectContaining({ intervalMs: 10 }),
+    );
+  });
+
+  test("座標指定を開く前に座標モードを保存する", async () => {
+    const { api } = await setup();
+    api.beginPick.mockImplementationOnce(async () => {
+      const state = await api.getState();
+      expect(state.config.action).toMatchObject({
+        position: { mode: "fixed" },
+      });
+    });
+    fireEvent.click(screen.getByRole("radio", { name: "座標を指定" }));
+    fireEvent.click(screen.getByRole("button", { name: "画面で指定" }));
+    await waitFor(() => expect(api.beginPick).toHaveBeenCalledOnce());
+    await api.beginPick.mock.results[0].value;
+  });
+
   test("数値でない入力は項目の下にエラーを出し、保存せず開始できない", async () => {
     const f = await setup();
     fireEvent.change(screen.getByLabelText("間隔（ミリ秒）"), {

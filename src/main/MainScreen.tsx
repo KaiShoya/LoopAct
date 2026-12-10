@@ -131,6 +131,9 @@ export function MainScreen({
   const [update, setUpdate] = useState<UpdateState>({ kind: "none" });
   const updateBusy = useRef(false);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingConfig = useRef<ActionConfig | null>(null);
+  const configSave = useRef<Promise<{ issues: Issue[] }> | null>(null);
+  const actionPending = useRef(false);
 
   const fail = useCallback((e: unknown) => {
     setBannerError(
@@ -248,20 +251,49 @@ export function MainScreen({
     return () => clearInterval(id);
   }, [running]);
 
+  const flushConfig = useCallback(() => {
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    saveTimer.current = null;
+    const config = pendingConfig.current;
+    if (!config) return configSave.current;
+    pendingConfig.current = null;
+    const previous = configSave.current;
+    const current: Promise<{ issues: Issue[] }> = (
+      previous ?? Promise.resolve()
+    )
+      .catch(() => {})
+      .then(() => api.saveConfig(config))
+      .then((saved) => {
+        if (configSave.current === current && !pendingConfig.current)
+          setApp((a) => (a ? { ...a, issues: saved.issues } : a));
+        return saved;
+      })
+      .catch((error: unknown) => {
+        // 失敗した設定で古い値のまま開始しない。次の操作で再試行する。
+        if (configSave.current === current && !pendingConfig.current)
+          pendingConfig.current = config;
+        throw error;
+      })
+      .finally(() => {
+        if (configSave.current === current) configSave.current = null;
+      });
+    configSave.current = current;
+    return current;
+  }, [api]);
+
   /** 設定を画面に反映し、少し待ってから保存して検証結果を受け取る。 */
   const updateConfig = useCallback(
     (config: ActionConfig) => {
       setApp((a) => (a ? { ...a, config } : a));
       setStartError(null);
+      pendingConfig.current = config;
       if (saveTimer.current) clearTimeout(saveTimer.current);
-      saveTimer.current = setTimeout(() => {
-        api
-          .saveConfig(config)
-          .then(({ issues }) => setApp((a) => (a ? { ...a, issues } : a)))
-          .catch(fail);
-      }, SAVE_DELAY_MS);
+      saveTimer.current = setTimeout(
+        () => void flushConfig()?.catch(fail),
+        SAVE_DELAY_MS,
+      );
     },
-    [api, fail],
+    [flushConfig, fail],
   );
 
   const issueOf = useMemo(() => {
@@ -277,7 +309,7 @@ export function MainScreen({
   if (!app) return <div className="win" aria-busy="true" />;
 
   const { config, hotkey, presets, permission } = app;
-  const locked = running;
+  const locked = running || app.run.kind === "picking";
   const hk = hotkeyLabel(hotkey);
 
   const setNumber = (field: keyof Numbers, text: string) => {
@@ -331,14 +363,34 @@ export function MainScreen({
     !issueOf("intervalMs");
 
   const start = async () => {
+    if (actionPending.current) return;
+    actionPending.current = true;
     setBannerError(null);
     try {
+      const saved = await flushConfig();
+      if (saved?.issues.length) return;
       const run = await api.toggleRun();
       setStartError(null);
       setApp((a) => (a ? { ...a, run } : a));
     } catch (e) {
       if (isAppError(e) && e.code !== "INTERNAL") setStartError(e);
       else fail(e);
+    } finally {
+      actionPending.current = false;
+    }
+  };
+
+  const beginPick = async () => {
+    if (actionPending.current) return;
+    actionPending.current = true;
+    setBannerError(null);
+    try {
+      await flushConfig();
+      await api.beginPick();
+    } catch (error) {
+      fail(error);
+    } finally {
+      actionPending.current = false;
     }
   };
 
@@ -704,7 +756,7 @@ export function MainScreen({
                       )}
                       <Button
                         disabled={locked}
-                        onClick={() => api.beginPick().catch(fail)}
+                        onClick={() => void beginPick()}
                       >
                         {t("画面で指定")}
                       </Button>

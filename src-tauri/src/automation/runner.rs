@@ -267,6 +267,9 @@ impl Runner {
             (RunState::Idle { .. }, true) => {
                 Self::set_state(&self.state, &*self.listener, RunState::Picking)
             }
+            (RunState::Picking, true) => {
+                return Err(AppError::new(ErrorCode::Picking, messages::PICKING))
+            }
             (RunState::Picking, false) => {
                 Self::set_state(&self.state, &*self.listener, RunState::idle())
             }
@@ -552,6 +555,7 @@ mod tests {
         clock.stop_at(Duration::from_secs(3600));
         let (r, _) = runner(clock.clone(), FakeSender::new(clock));
         r.set_picking(true).unwrap();
+        assert_eq!(r.set_picking(true).unwrap_err().code, ErrorCode::Picking);
         assert_eq!(
             r.start(plan(10, StopRule::Manual)).unwrap_err().code,
             ErrorCode::Picking

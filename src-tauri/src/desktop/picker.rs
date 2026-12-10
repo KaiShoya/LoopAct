@@ -4,8 +4,9 @@ use tauri::{
     AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize, WebviewUrl, WebviewWindowBuilder,
 };
 
-use super::{show_main, Desktop};
+use super::{emit_failed_start, show_main, Desktop};
 use crate::automation::error::{AppError, ErrorCode};
+use crate::automation::runner::{messages, RunState};
 
 const LABEL_PREFIX: &str = "picker-";
 
@@ -16,21 +17,43 @@ pub enum PickResult {
     Cancelled { cancelled: bool },
 }
 
+pub fn is_picker(label: &str) -> bool {
+    label.starts_with(LABEL_PREFIX)
+}
+
 pub fn begin(app: &AppHandle) -> Result<(), AppError> {
     let desktop = app.state::<Desktop>();
+    let _setup = desktop
+        .picker_setup
+        .try_lock()
+        .map_err(|_| AppError::new(ErrorCode::Picking, messages::PICKING))?;
     desktop.core.begin_pick()?;
-    let internal = |_| {
+    let result = open_overlays(app, &desktop);
+    if result.is_err() || desktop.core.run_state() != RunState::Picking {
+        cancel(app);
+    }
+    result
+}
+
+fn open_overlays(app: &AppHandle, desktop: &Desktop) -> Result<(), AppError> {
+    let unavailable = || {
         AppError::new(
             ErrorCode::Internal,
             "座標指定の画面を表示できませんでした。",
         )
     };
+    let internal = |_| unavailable();
+    let main = app.get_webview_window("main").ok_or_else(unavailable)?;
     let monitors = app.available_monitors().map_err(internal)?;
-    if let Some(main) = app.get_webview_window("main") {
-        let _ = main.hide();
+    if monitors.is_empty() {
+        return Err(unavailable());
     }
+    let mut overlays = Vec::with_capacity(monitors.len());
     for (i, monitor) in monitors.iter().enumerate() {
-        let built = WebviewWindowBuilder::new(
+        if desktop.core.run_state() != RunState::Picking {
+            return Ok(());
+        }
+        let window = WebviewWindowBuilder::new(
             app,
             format!("{LABEL_PREFIX}{i}"),
             WebviewUrl::App("index.html#picker".into()),
@@ -54,49 +77,62 @@ pub fn begin(app: &AppHandle) -> Result<(), AppError> {
         .skip_taskbar(true)
         .always_on_top(true)
         .visible(false)
-        .build();
-        let window = match built {
-            Ok(w) => w,
-            Err(e) => {
-                cancel(app);
-                return Err(internal(e));
-            }
-        };
+        .build()
+        .map_err(internal)?;
         let pos: PhysicalPosition<i32> = *monitor.position();
         let size: PhysicalSize<u32> = *monitor.size();
-        let _ = window.set_position(pos);
-        let _ = window.set_size(size);
-        let _ = window.show();
+        window.set_position(pos).map_err(internal)?;
+        window.set_size(size).map_err(internal)?;
+        overlays.push(window);
     }
-    if let Some(first) = app.get_webview_window(&format!("{LABEL_PREFIX}0")) {
-        let _ = first.set_focus();
+    // 作成やサイズ設定に失敗したときに、操作できる画面が消えないようにする。
+    if desktop.core.run_state() != RunState::Picking {
+        return Ok(());
     }
+    for window in &overlays {
+        window.show().map_err(internal)?;
+    }
+    main.hide().map_err(internal)?;
+    let _ = overlays[0].set_focus();
     Ok(())
 }
 
 fn close_all(app: &AppHandle) {
+    show_main(app);
     for (label, window) in app.webview_windows() {
-        if label.starts_with(LABEL_PREFIX) {
+        if is_picker(&label) {
             let _ = window.destroy();
         }
     }
-    show_main(app);
 }
 
 /// オーバーレイ上のクリック位置を画面座標にして保存する。
 pub fn pick(app: &AppHandle, window: &tauri::Window, client: (f64, f64)) -> Result<(), AppError> {
     let desktop = app.state::<Desktop>();
-    let internal = |_| AppError::new(ErrorCode::Internal, "クリック位置を読み取れませんでした。");
-    let outer = window.outer_position().map_err(internal)?;
-    let scale = window.scale_factor().map_err(internal)?;
-    let (x, y) =
-        desktop
-            .core
-            .screens()
-            .window_point((outer.x as f64, outer.y as f64), scale, client);
+    if !is_picker(window.label()) || desktop.core.run_state() != RunState::Picking {
+        return Ok(());
+    }
+    let position = (|| {
+        let outer = window.outer_position()?;
+        let scale = window.scale_factor()?;
+        Ok::<_, tauri::Error>(desktop.core.screens().window_point(
+            (outer.x as f64, outer.y as f64),
+            scale,
+            client,
+        ))
+    })();
+    let (x, y) = match position {
+        Ok(position) => position,
+        Err(_) => {
+            let error = AppError::new(ErrorCode::Internal, "クリック位置を読み取れませんでした。");
+            cancel(app);
+            emit_failed_start(app, error.clone());
+            return Err(error);
+        }
+    };
     let result = desktop.core.set_fixed_position(x, y);
     close_all(app);
-    let config = result?;
+    let config = result.inspect_err(|error| emit_failed_start(app, error.clone()))?;
     let _ = app.emit("config", &config);
     let _ = app.emit(
         "pick-result",

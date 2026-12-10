@@ -113,8 +113,9 @@ fn stop_run(desktop: State<Desktop>) -> RunState {
     desktop.core.stop()
 }
 
+// WindowsのWebView2は、同期コマンド内でウィンドウを作るとデッドロックする。
 #[tauri::command]
-fn begin_pick(app: AppHandle) -> Result<(), AppError> {
+async fn begin_pick(app: AppHandle) -> Result<(), AppError> {
     picker::begin(&app)
 }
 

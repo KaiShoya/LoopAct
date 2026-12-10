@@ -11,3 +11,4 @@
 | 画面設計 | [screen.md](screen.md) | `03_spec/screens/` |
 | 決定記録 | [decisions.md](decisions.md) | `04_decisions/YYYY-MM-DD-<slug>.md` |
 | 議論 | [discussions.md](discussions.md) | `05_discussions/` |
+| リリースノート | [release-notes.md](release-notes.md) | GitHub Releasesの本文 |

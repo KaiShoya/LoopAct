@@ -18,8 +18,10 @@ v0.1.0の配布ファイルを作成し、公開前の実機確認を残して�
   Appleの公証を受けていないため、初回起動がブロックされる場合があります。  
   [Appleのアプリ起動ガイド](https://support.apple.com/ja-jp/102445)
 - **Windows**は`-setup.exe`を実行します。  
-  インストーラーは日本語で、未署名のためSmartScreenの警告が出る場合があります。  
-  アプリの表示は起動後に英語へ変更できます。
+  現在のWindows版は未署名のため、SmartScreenの警告やスマート アプリ コントロールによる起動のブロックが起きる場合があります。\
+  インストーラーは日本語です。\
+  アプリの表示は起動後に英語へ変更できます。\
+  [Microsoftのスマート アプリ コントロールFAQ](https://support.microsoft.com/ja-jp/windows/security/threat-malware-protection/smart-app-control-frequently-asked-questions)
 
 両OSでのインストールと基本動作は、実機での確認が残っています。  
 v0.1.0からの更新は、次の配布版で確認します。  

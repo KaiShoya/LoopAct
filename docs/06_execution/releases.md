@@ -59,7 +59,11 @@ gh secret set LOOPACT_MACOS_CERTIFICATE_PASSWORD --repo KaiShoya/LoopAct < ~/.co
 自動でダウングレードしない。
 
 Macの自己署名は、Gatekeeperの初回起動の警告を解消しない。
-Windowsのインストーラーも未署名のため、SmartScreenの警告が出る。
+Windowsのインストーラーとアプリ本体にはWindows用のコード署名を付けていない。
+SmartScreenの警告が出る場合があり、スマート アプリ コントロールが起動をブロックしたことをWindows実機で確認した。
+Tauriの更新用署名（`.sig`）は、アプリが更新ファイルを検証するために使う。
+スマート アプリ コントロールへの対応には、Windowsが信頼する証明書でインストーラー・アプリ本体・アンインストーラーなどにコード署名する。
+[Microsoftのコード署名ガイド](https://learn.microsoft.com/windows/apps/develop/smart-app-control/code-signing-for-smart-app-control)
 
 ## ローカルで配布用ビルドを作る
 

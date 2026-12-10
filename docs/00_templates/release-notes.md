@@ -1,39 +1,43 @@
-[Summarize the most important change in one sentence. The app displays this line in its update notice.]
+[Summarize the most important change in one sentence.]
 
-## Bug fixes
+## Breaking Changes
 
-- [Name the affected platform or action, the symptom, and what now happens.]
+- [Describe what breaks and how to migrate.]
 
-## Feature changes
+## Security
 
-- [Describe the new or changed behavior and where to find it.]
+- [Describe the security fix and who is affected.]
+
+## Added
+
+- [Describe the new feature and where to find it.]
+
+## Changed
+
+- [Describe what changed in existing behavior.]
+
+## Fixed
+
+- [Describe the symptom, the affected platform if relevant, and what now happens.]
+
+## Deprecated
+
+- [Describe what is being phased out and what to use instead.]
+
+## Removed
+
+- [Describe what was removed.]
 
 ## Documentation
 
-- [Name the document and describe what was added or clarified.]
+- [Name the document and describe what changed.]
 
-## Development and dependencies
+## Development and Dependencies
 
-- [List changed tools or dependencies with the previous and new versions. Mention changes to the build or CI when relevant.]
+- [List the previous and new versions of updated tools and dependencies. Describe related build or CI changes.]
 
----
+## Known Issues
 
-## 日本語
+- [Describe the issue, who is affected, and any available workaround.]
 
-[この版の主な変更を一文で書く。]
-
-### 不具合修正
-
-- [対象のOSや操作、起きていた問題、修正後の挙動を書く。]
-
-### 機能改修
-
-- [追加または変更した機能と、利用する画面や操作を書く。]
-
-### ドキュメント
-
-- [変更した資料と、追記・修正した内容を書く。]
-
-### 開発環境と依存関係
-
-- [更新したツールや依存関係の旧版と新版を書く。ビルドやCIの変更があれば併記する。]
+[Full Changelog](https://github.com/KaiShoya/LoopAct/compare/previous-tag...current-tag)

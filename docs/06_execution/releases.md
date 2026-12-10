@@ -50,7 +50,12 @@ gh secret set LOOPACT_MACOS_CERTIFICATE_PASSWORD --repo KaiShoya/LoopAct < ~/.co
    2. macOS（`macos-26`）とWindows（`windows-latest`）で、テスト・Clippy・配布用ビルド・署名を行い、Draftへ登録する。
    3. 両方の配布ファイルと署名から `latest.json` を作ってDraftへ登録する。
    4. [リリースノートのテンプレート](../00_templates/release-notes.md)に沿ってDraftの本文を編集する。
-   `latest.json` の生成後に本文を更新した場合は、公開前に `node scripts/release-manifest.mjs <タグ>` で更新情報も作り直す。
+      本文は英語で書き、該当する変更がない節は省く。
+      アプリの更新通知は本文の1行目を表示するため、見出しを付けずに今回の主な変更を1行で書く。
+      関連するPRやIssueがある項目にはリンクを添える。
+      Full Changelogには直前の公開タグから今回のタグまでの比較URLを載せる。
+      初回公開など、比較元の公開タグがない場合は省く。
+      `latest.json` の生成後に本文を更新した場合は、公開前に `node scripts/release-manifest.mjs <タグ>` で更新情報も作り直す。
 4. 実機でインストールと基本操作を確認し、[検証記録](verification.md)へ結果を残す。
 5. 更新元となる公開版がある場合は、旧版からの更新と権限の維持も確認する。
 初回公開版からの更新は、次の配布版で確認する。

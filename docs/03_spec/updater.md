@@ -13,17 +13,6 @@ tags: [updater, release]
 
 `tauri-plugin-updater` で、公開Releaseの `latest.json` から更新する。
 
-## Microsoft Store版
-
-Store向けMSIXを作るときは、Rustの `store-msix` featureを有効にする。
-Store版ではTauri Updaterを登録せず、起動時の更新確認とアプリ内インストールを無効にする。
-メイン画面と通知領域の「アップデートを確認」は、Microsoft Storeの更新とダウンロードのページを開く。
-開いたあとに更新結果のバナーは表示しない。
-ページを開けないときは、既存の更新失敗バナーから再試行できる。
-更新の取得・適用はMicrosoft Storeが行う。
-
-以下はGitHub Releases版の仕様。
-
 ## 設定
 
 - 確認先: `https://github.com/KaiShoya/LoopAct/releases/latest/download/latest.json`

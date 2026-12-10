@@ -11,10 +11,8 @@ tags: [release, updater]
 
 # 概要
 
-GitHub Releases版では、アプリ内で更新の確認・取得・検証・適用・再起動まで完了する。
+公開リポジトリのGitHub Releasesで配布し、アプリ内で更新の確認・取得・検証・適用・再起動まで完了する。
 ログインは不要。
-WindowsのMicrosoft Store版は、Storeでインストールと更新を行う。
-以下のアプリ内更新の要件はGitHub Releases版に適用する。
 
 ## 機能要件
 
@@ -39,8 +37,6 @@ WindowsのMicrosoft Store版は、Storeでインストールと更新を行う�
 - [ ] 署名を改ざんした更新ファイルは適用されない。
 - [ ] macOSで更新後もアクセシビリティ権限が維持される。
 - [ ] 連打中は更新を適用しない。
-- [ ] Store版は、スマート アプリ コントロールを有効にしたWindowsでインストール・起動できる。
-- [ ] Store版ではアプリの更新メニューからStoreの更新ページを開ける。
 
 ## スコープ外
 
@@ -50,4 +46,3 @@ WindowsのMicrosoft Store版は、Storeでインストールと更新を行う�
 ## 関連資料
 
 - [公開Releasesからの更新](../04_decisions/2026-12-09-public-updater.md)
-- [Windows版をMSIXで限定配布する](../04_decisions/2026-12-10-windows-store-msix.md)

@@ -1,43 +1,39 @@
-[One sentence describing the most important user-visible change. The app uses this line in its update notice.]
+[Summarize the most important change in one sentence. The app displays this line in its update notice.]
 
-## What's changed
+## Bug fixes
 
-- [Describe what changed, where it changed, and what users can do now.]
-- [For a fix, name the affected platform and the symptom it resolves.]
+- [Name the affected platform or action, the symptom, and what now happens.]
 
-## Get LoopAct
+## Feature changes
 
-- **macOS:** [Supported versions and which file to open.]
-- **Windows:** [Supported versions and which file to open.]
+- [Describe the new or changed behavior and where to find it.]
 
-## Known limitations
+## Documentation
 
-- [Describe restrictions that still affect installation or use. Omit this section if there are none.]
+- [Name the document and describe what was added or clarified.]
 
-## Development
+## Development and dependencies
 
-- [List build or dependency changes that matter to contributors. Omit this section if there are none.]
+- [List changed tools or dependencies with the previous and new versions. Mention changes to the build or CI when relevant.]
 
 ---
 
 ## 日本語
 
-[この版で利用者にとって一番大きい変更を一文で書く。]
+[この版の主な変更を一文で書く。]
 
-### 今回の変更
+### 不具合修正
 
-- [何を変えたか、どこで使えるか、操作がどう変わったかを書く。]
-- [不具合の修正は、対象OSと起きていた症状を書く。]
+- [対象のOSや操作、起きていた問題、修正後の挙動を書く。]
 
-### 入手方法
+### 機能改修
 
-- **macOS** [対応する環境と開くファイルを書く。]
-- **Windows** [対応する環境と開くファイルを書く。]
+- [追加または変更した機能と、利用する画面や操作を書く。]
 
-### 既知の制限
+### ドキュメント
 
-- [インストールや操作に影響する制限を書く。該当しなければ節を省く。]
+- [変更した資料と、追記・修正した内容を書く。]
 
-### 開発環境
+### 開発環境と依存関係
 
-- [開発者に影響するビルドや依存の変更を書く。該当しなければ節を省く。]
+- [更新したツールや依存関係の旧版と新版を書く。ビルドやCIの変更があれば併記する。]

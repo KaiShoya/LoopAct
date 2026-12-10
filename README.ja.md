@@ -10,9 +10,8 @@ LoopActは、マウスクリックやキー入力を指定した間隔で繰り�
 
 対象は **macOS 26以降（Apple Silicon）** と **Windows 11（x64）** です。
 
-v0.1.0の配布ファイルを作成し、公開前の実機確認を残しています。  
-今すぐ試すには[ソースから起動](#ソースから起動する)してください。  
-配布ファイルは公開後に[GitHub Releases](https://github.com/KaiShoya/LoopAct/releases)から入手できます。
+[GitHub Releases](https://github.com/KaiShoya/LoopAct/releases/latest)から配布ファイルを入手できます。\
+[ソースから起動する](#ソースから起動する)手順もあります。
 
 - **macOS**は`.dmg`を開き、LoopActを「アプリケーション」にコピーします。  
   Appleの公証を受けていないため、初回起動がブロックされる場合があります。  
@@ -22,10 +21,6 @@ v0.1.0の配布ファイルを作成し、公開前の実機確認を残して�
   インストーラーは日本語です。\
   アプリの表示は起動後に英語へ変更できます。\
   [Microsoftのスマート アプリ コントロールFAQ](https://support.microsoft.com/ja-jp/windows/security/threat-malware-protection/smart-app-control-frequently-asked-questions)
-
-両OSでのインストールと基本動作は、実機での確認が残っています。  
-v0.1.0からの更新は、次の配布版で確認します。  
-[検証記録](docs/06_execution/verification.md)
 
 ## クリックやキー入力を繰り返す
 

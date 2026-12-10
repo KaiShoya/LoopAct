@@ -8,12 +8,10 @@ LoopAct repeats mouse clicks or key presses at an interval you choose. Press F6 
 
 LoopAct targets **macOS 26 or later on Apple Silicon** and **Windows 11 on x64**.
 
-The v0.1.0 installers are built and awaiting hands-on testing. You can [build and run LoopAct from source](#run-from-source) now. After publication, the installers will be available on [GitHub Releases](https://github.com/KaiShoya/LoopAct/releases).
+Download the installer from [GitHub Releases](https://github.com/KaiShoya/LoopAct/releases/latest) or [build LoopAct from source](#run-from-source).
 
 - **macOS:** Open the `.dmg` and copy LoopAct to Applications. macOS may block the first launch because the app is not notarized. [Apple’s guide to opening apps](https://support.apple.com/102445)
 - **Windows:** Run the `-setup.exe` installer. The unsigned build may show a SmartScreen warning or be blocked by Smart App Control. The installer is in Japanese. You can switch the app to English after launch. [Microsoft’s Smart App Control FAQ](https://support.microsoft.com/en-gb/windows/security/threat-malware-protection/smart-app-control-frequently-asked-questions)
-
-Installation and basic operation still need hands-on testing on both platforms. Updates from v0.1.0 will be tested with a later release. [Verification record](docs/06_execution/verification.md)
 
 ## Repeat a click or key press
 

@@ -51,7 +51,7 @@ gh secret set LOOPACT_MACOS_CERTIFICATE_PASSWORD --repo KaiShoya/LoopAct < ~/.co
    3. 両方の配布ファイルと署名から `latest.json` を作ってDraftへ登録する。
 4. 実機でインストールと基本操作を確認し、[検証記録](verification.md)へ結果を残す。
 5. 更新元となる公開版がある場合は、旧版からの更新と権限の維持も確認する。
-初回リリースは更新元がないため、次の配布版でv0.1.0からの更新を確認する。
+初回公開版からの更新は、次の配布版で確認する。
 6. 実機確認が済んだDraftを公開する。
 
 公開済みのタグは作り直さない。

@@ -55,8 +55,8 @@ type AppError = { code: string; message: string }; // messageは日本語の既�
 | `delete_preset` | `id: string` | `Preset[]` |
 | `check_permission` | — | `{ granted: boolean }` |
 | `open_permission_settings` | — | なし |
-| `check_update` | — | `{ available: false } \| { available: true; version: string; notes: string }` |
-| `install_update` | `onProgress: Channel<{ downloaded: number; total: number \| null }>` | なし。適用後に再起動する。連打中・座標指定中は `UPDATE_FAILED` |
+| `check_update` | — | `{ available: false } \| { available: true; version: string; notes: string }`。Store版はStoreの更新ページを開き、`{ available: false; storeOpened: true }` を返す |
+| `install_update` | `onProgress: Channel<{ downloaded: number; total: number \| null }>` | なし。適用後に再起動する。連打中・座標指定中・Store版は `UPDATE_FAILED` |
 
 ```ts
 type AppState = {

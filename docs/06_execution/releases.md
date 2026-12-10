@@ -11,6 +11,9 @@ tags: [release]
 
 # リリース手順
 
+この手順はGitHub Releases版に適用する。
+WindowsのStore版は[限定配布の手順](windows-store.md)を参照する。
+
 ## 一度だけ行う設定
 
 ### 更新署名の鍵

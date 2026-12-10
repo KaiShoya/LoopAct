@@ -158,3 +158,14 @@ Draft Releaseの配布ファイルを、macOS 26以降のApple SiliconとWindows
 
 実機で確認したのは修正後のWindowsビルド。
 過去に10msで遅く見えた原因は特定していない。
+
+## v0.1.1の公開確認（2026-12-10）
+
+[リリース用ワークフロー](https://github.com/KaiShoya/LoopAct/actions/runs/48518121307)でmacOS・Windowsのビルドと更新情報の生成が成功した。
+更新用のmacOSアーカイブとWindowsインストーラーを取得し、アプリの公開鍵で署名を検証した。
+macOSのDMGと更新用アーカイブについて、アプリのバージョン・識別子・署名証明書と、実行ファイルの一致を確認した。
+`latest.json` の対象OS、更新ファイルのURL、更新署名、リリースノートを下書きと照合した。
+
+[公開したv0.1.1](https://github.com/KaiShoya/LoopAct/releases/tag/v0.1.1)から、macOSのDMGと更新用アーカイブ、Windowsインストーラー、`latest.json` を認証なしで取得し、検証済みのファイルと一致することを確認した。
+Windowsの座標指定と10ms間隔は修正後のテストビルドで確認済み。
+公開したインストーラーでの実機再確認と、公開版間のアプリ内更新は未実施。

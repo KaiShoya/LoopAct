@@ -1,10 +1,7 @@
 import { afterEach } from "vitest";
 import { cleanup } from "@testing-library/react";
 
-afterEach(() => {
-  cleanup();
-  localStorage.clear();
-});
+afterEach(cleanup);
 
 // jsdomはダイアログの表示とフォーカス制御を実装していない。
 if (!HTMLDialogElement.prototype.showModal) {

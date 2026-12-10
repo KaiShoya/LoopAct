@@ -47,7 +47,7 @@ LoopAct contacts GitHub to check for updates after startup. You can also choose 
 
 ## Run from source
 
-Install Node.js 24, Rust stable and the tools for your OS. [Tauri development prerequisites](https://v2.tauri.app/start/prerequisites/)
+Install the Node.js version pinned in [`.node-version`](.node-version), Rust stable and the tools for your OS. [Tauri development prerequisites](https://v2.tauri.app/start/prerequisites/)
 
 Run these commands from the repository root.
 

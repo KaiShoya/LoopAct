@@ -81,7 +81,7 @@ F6を変更するには「開始・停止のホットキー」を使います。
 
 ## ソースから起動する
 
-Node.js 24、Rust stable、各OSの開発ツールを用意します。  
+[`.node-version`](.node-version)で指定したNode.js、Rust stable、各OSの開発ツールを用意します。\
 [Tauriの開発要件](https://v2.tauri.app/start/prerequisites/)
 
 リポジトリのルートで実行します。

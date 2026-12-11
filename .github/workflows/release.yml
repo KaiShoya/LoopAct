@@ -47,6 +47,8 @@ jobs:
       matrix:
         os: [macos-26, windows-latest]
     runs-on: ${{ matrix.os }}
+    # 署名用のSecretはEnvironment「release」にだけ置く（mainとv*タグから実行可）。
+    environment: release
     permissions:
       contents: write
     timeout-minutes: 60

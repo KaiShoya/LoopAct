@@ -4,7 +4,7 @@ status: draft
 priority: medium
 owner:
 created: 2026-12-09
-updated: 2026-12-10
+updated: 2026-12-11
 related: ../04_decisions/2026-12-09-public-updater.md, ../03_spec/updater.md
 tags: [release]
 ---
@@ -13,11 +13,24 @@ tags: [release]
 
 ## 一度だけ行う設定
 
+### GitHubのリポジトリ設定
+
+- ルールセット「main: 強制pushと削除を禁止」：既定ブランチの強制pushと削除を禁止する。直接pushは許可する。
+- ルールセット「リリースタグ: 削除と付け替えを禁止」：`v*` タグの削除・付け替えを禁止する。公開済みのタグは作り直さない。
+- Environment `release`：署名用のSecretを置く。実行できるのは `main` ブランチと `v*` タグだけで、`build` ジョブだけが使う。
+- Dependabotの脆弱性アラートとセキュリティ更新を有効にする。
+
+署名用のSecretはリポジトリ単位ではなく、Environment `release` に登録する。
+
 ### 更新署名の鍵
 
 `npm run tauri signer generate -- -w ~/.tauri/loopact.key` で作る。
-秘密鍵はリポジトリ外に保管し、GitHub Secretsの `TAURI_SIGNING_PRIVATE_KEY` に登録する。
+秘密鍵はリポジトリ外に保管し、Environment `release` のSecret `TAURI_SIGNING_PRIVATE_KEY` に登録する。
 パスワードを付けた場合は `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` も登録する。
+
+```sh
+gh secret set TAURI_SIGNING_PRIVATE_KEY --env release --repo KaiShoya/LoopAct < ~/.tauri/loopact.key
+```
 公開鍵は `tauri.conf.json` の `plugins.updater.pubkey` に設定済み。
 
 ### Macの署名証明書
@@ -29,12 +42,12 @@ tags: [release]
 - 公開証明書は `src-tauri/macos-signing.pem` に書き出されるので、コミットする。
 - 既に証明書があるときは作り直さない。
 
-GitHub Secretsへ次の2件を登録する。
+Environment `release` のSecretへ次の2件を登録する。
 PKCS#12とパスワードをGit・ログ・チャットへ出さない。
 
 ```sh
-base64 -i ~/.config/loopact/macos-signing/certificate.p12 | tr -d '\n' | gh secret set LOOPACT_MACOS_CERTIFICATE --repo KaiShoya/LoopAct
-gh secret set LOOPACT_MACOS_CERTIFICATE_PASSWORD --repo KaiShoya/LoopAct < ~/.config/loopact/macos-signing/certificate.password
+base64 -i ~/.config/loopact/macos-signing/certificate.p12 | tr -d '\n' | gh secret set LOOPACT_MACOS_CERTIFICATE --env release --repo KaiShoya/LoopAct
+gh secret set LOOPACT_MACOS_CERTIFICATE_PASSWORD --env release --repo KaiShoya/LoopAct < ~/.config/loopact/macos-signing/certificate.password
 ```
 
 鍵や証明書をなくすと既存の利用者へ更新を届けられない（Macは権限の再設定が必要になる）ため、リポジトリ外にバックアップする。

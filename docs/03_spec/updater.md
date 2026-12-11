@@ -17,7 +17,7 @@ tags: [updater, release]
 
 - 確認先: `https://github.com/KaiShoya/LoopAct/releases/latest/download/latest.json`
 - 公開鍵: `tauri.conf.json` の `plugins.updater.pubkey` に固定する。
-秘密鍵は管理者の端末とGitHub Secrets（`TAURI_SIGNING_PRIVATE_KEY`）だけに置く。
+秘密鍵は管理者の端末とGitHub ActionsのEnvironment `release` のSecret（`TAURI_SIGNING_PRIVATE_KEY`）だけに置く。
 - 配布用ビルドだけ更新ファイルを生成する（`src-tauri/tauri.release.conf.json` の `createUpdaterArtifacts`）。
 - 対象: `darwin-aarch64`（app.tar.gz）、`windows-x86_64`（NSIS exe）。
 

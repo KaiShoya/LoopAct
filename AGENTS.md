@@ -108,6 +108,7 @@ CLIは `design/tooling/` で版を固定し、導入・編集・出力の手順�
 ## 表記とコミュニケーション
 
 - ドキュメントとUI文言は日本語で書く。
+GitHub Releases の本文とそのテンプレートは例外として英語で書く。
 - Markdownの日本語本文は句点ごとに改行し、複数の文を1行にまとめない。
 - 画面名・導線名などの用語は `docs/` の既存表記に合わせる。
 独自の別名を増やさない。
@@ -199,7 +200,7 @@ UIからOS依存処理を直接呼ばない。
 ## プロジェクト用スキル
 
 - 自作スキルと外部スキルの導入リストはprivateの`bracelabs/project-skills`で管理する。
-汎用・固有・外部の採用元は`.project-skills.json`で指定し、固有設定と導入手順は[スキルの管理](docs/06_execution/skills.md)を参照する。
+汎用・固有・外部の採用元は`.project-skills.json`で指定し、固有設定と導入手順は、各自の端末に配置する `docs/06_execution/skills.md` を参照する。
 - 管理用cloneを一つ共有し、プロジェクトごとのcloneや採用SHAは持たない。
 本文と外部実体の更新は、同じ管理用cloneを使う採用先へ反映される。
 - 管理用cloneは固定パス`~/.local/share/bracelabs/project-skills`にregisterし、プロジェクトの`.agents/shared-skills`はその固定パスを指すGit管理外のリンクとする。
